@@ -6539,7 +6539,7 @@ async function generateRankingImage(){
   ctx.fillText(row.position,82,y+47);
   ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
   ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,205,y+47);
-  if(isFinalTableQualified){ctx.textAlign="right";ctx.fillStyle="#69e3a8";ctx.font="800 11px Arial";ctx.fillText("MESA FINAL",870,y+46);}
+  
   ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 24px Arial";
   ctx.fillText(row.points,950,y+47);
  });
@@ -6640,7 +6640,7 @@ async function generateFinalRankingImage(){
   ctx.fillText(row.position,122,y+47);
   ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
   ctx.fillText(row.name.length>30?row.name.slice(0,27)+"...":row.name,230,y+47);
-  if(isFinalTableQualified){ctx.textAlign="right";ctx.fillStyle="#69e3a8";ctx.font="800 11px Arial";ctx.fillText("MESA FINAL",770,y+46);}
+  
   ctx.textAlign="right";ctx.font="600 22px Arial";ctx.fillStyle="#c9c1c4";
   ctx.fillText(row.total,800,y+47);ctx.fillText(row.discarded,1050,y+47);
   ctx.font="800 25px Arial";ctx.fillStyle="#fff";ctx.fillText(row.final,1320,y+47);
@@ -6672,7 +6672,7 @@ function renderRanking(list){
     <button class="player-profile-link" data-player-id="${p.id}">
      ${esc(p.name)}
     </button>
-    ${(()=>{const rank=players.findIndex(player=>player.id===p.id)+1;return rank>=4&&rank<=10?'<span class="qualified-badge">MESA FINAL</span>':''})()}
+    ${(()=>{const rank=players.findIndex(player=>player.id===p.id)+1;return rank>=4&&rank<=10?'':''})()}
    </td>
    <td class="points-cell">${p.points.toLocaleString("pt-BR")}</td>
    <td>${p.stagesPlayed}</td>
@@ -6997,7 +6997,7 @@ async function loadRanking(){
  $("final-ranking").innerHTML=finalSorted.map((p,i)=>`
   <tr class="${i>=3&&i<=9?'final-table-qualified-row':''}">
    <td>${i+1}º</td>
-   <td class="player-cell"><button class="player-profile-link" data-player-id="${p.id}">${esc(p.name)}</button>${i>=3&&i<=9?'<span class="qualified-badge">MESA FINAL</span>':''}</td>
+   <td class="player-cell"><button class="player-profile-link" data-player-id="${p.id}">${esc(p.name)}</button></td>
    <td>${p.sumPoints.toLocaleString("pt-BR")}</td>
    <td>${p.discardedPoints.toLocaleString("pt-BR")}</td>
    <td><strong>${p.points.toLocaleString("pt-BR")}</strong></td>
