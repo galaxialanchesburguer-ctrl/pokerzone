@@ -6545,7 +6545,7 @@ async function generateRankingImage(){
  ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="700 18px Arial";
  ctx.fillText("POS.",82,startY+33);ctx.fillText("JOGADOR",205,startY+33);
  ctx.textAlign="right";ctx.fillText("PONTOS",950,startY+33);
- rows.forEach((row,index)=>{
+ for (const [index,row] of rows.entries()) {
   const y=startY+52+index*rowHeight;
   const positionNumber=parseInt(row.position,10),isFinalTableQualified=positionNumber>=4&&positionNumber<=10;
   ctx.fillStyle=isFinalTableQualified?"rgba(45,155,105,.28)":(index%2===0?"#211d22":"#19161b");
@@ -6560,7 +6560,7 @@ async function generateRankingImage(){
   
   ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 24px Arial";
   ctx.fillText(row.points,950,y+47);
- });
+ }
  ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="18px Arial";
  ctx.fillText("POKERZONE • RANKING",width/2,height-35);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
@@ -9328,7 +9328,7 @@ function updatePlayerSuggestions() {
  ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="700 18px Arial";
  ctx.fillText("POS.",82,startY+33);ctx.fillText("JOGADOR",205,startY+33);
  ctx.textAlign="right";ctx.fillText("PONTOS",950,startY+33);
- rows.forEach((row,index)=>{
+ for (const [index,row] of rows.entries()) {
   const y=startY+52+index*rowHeight;
   ctx.fillStyle=index%2===0?"#211d22":"#19161b";
   ctx.fillRect(50,y,width-100,rowHeight);
@@ -9342,7 +9342,7 @@ function updatePlayerSuggestions() {
   ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,285,y+47);
   ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 24px Arial";
   ctx.fillText(row.points,950,y+47);
- });
+ }
  ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="18px Arial";
  ctx.fillText(headerName.toUpperCase()+" • CLASSIFICAÇÃO DA ETAPA",width/2,height-35,width-100);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
