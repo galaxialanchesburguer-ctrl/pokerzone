@@ -7132,7 +7132,7 @@ async function loadTournamentEntries(){
   if(!activeTournamentStage){body.innerHTML='<tr><td colspan="7" class="empty">Abra uma etapa na aba Etapas para iniciar a conferência.</td></tr>';return;}
   body.innerHTML='<tr><td colspan="7" class="empty">Carregando inscrições...</td></tr>';
   const [{data:playerData,error:playerError},{data:entryData,error:entryError},{data:commandData,error:commandError},{data:details,error:detailsError},{data:payoutData,error:payoutError}]=await Promise.all([
-    db.from("players").select("id,display_name").eq("tournament_id",tournament.id).eq("is_active",true).order("display_name"),
+    db.from("players").select("id,display_name,photo_url").eq("tournament_id",tournament.id).eq("is_active",true).order("display_name"),
     db.from("tournament_entries").select("id,tournament_id,stage_id,ledger_entry_id,player_id,entry_type,amount,prize_amount,ranking_amount,club_fee_amount,created_at").eq("tournament_id",tournament.id).eq("stage_id",activeTournamentStage.id).order("created_at"),
     db.from("stage_commands").select("id,command_number,club_player_id,tournament_player_id").eq("stage_id",activeTournamentStage.id).order("command_number"),
     db.from("tournament_details").select("buy_in,tournament_fee,club_fee_type,ranking_contribution,rebuy_amount,rebuy_limit,addon_amount").eq("tournament_id",tournament.id).maybeSingle(),
