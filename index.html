@@ -5043,6 +5043,7 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
     <button type="button" class="astro-tool-card" id="open-my-page-card">
       <span class="astro-tool-icon">🌐</span><span class="astro-tool-title">Minha Página</span><span class="astro-tool-description">Monte uma landing page da Astro com redes sociais, cardápio, produtos e contato.</span><span class="astro-tool-link">Abrir minha página →</span>
     </button>
+    <button type="button" class="astro-tool-card" id="open-my-page-settings-card"><span class="astro-tool-icon">⚙️</span><span class="astro-tool-title">Configurar Minha Página</span><span class="astro-tool-description">Edite os links do Instagram, WhatsApp, TikTok, Facebook e cardápio.</span><span class="astro-tool-link">Editar informações →</span></button>
   </div>
 </section>
 
@@ -8173,7 +8174,8 @@ const ASTRO_MY_PAGE_KEY="pokerzone_astro_my_page_v1";
 function astroMyPageRead(){try{return JSON.parse(localStorage.getItem(ASTRO_MY_PAGE_KEY)||"{}")||{};}catch(e){return {};}}
 function astroMyPageSave(){const data={instagram:$("my-page-instagram")?.value.trim()||"",whatsapp:$("my-page-whatsapp")?.value.trim()||"",tiktok:$("my-page-tiktok")?.value.trim()||"",facebook:$("my-page-facebook")?.value.trim()||"",menu:$("my-page-menu")?.value.trim()||""};try{localStorage.setItem(ASTRO_MY_PAGE_KEY,JSON.stringify(data));$("my-page-save-status").textContent="✓ Links salvos neste dispositivo.";}catch(e){$("my-page-save-status").textContent="Não foi possível salvar os links.";}astroMyPageRender(data);}
 function astroMyPageRender(data=astroMyPageRead()){const fields={instagram:"my-page-instagram",whatsapp:"my-page-whatsapp",tiktok:"my-page-tiktok",facebook:"my-page-facebook",menu:"my-page-menu"};Object.entries(fields).forEach(([key,id])=>{const el=$(id);if(el&&data[key]!==undefined)el.value=data[key];});const menu=data.menu||"https://astrolanches.topedindo.app/galaxialancheseacai/pedidos";["astro-landing-order","astro-landing-menu-cta"].forEach(id=>{const a=$(id);if(a)a.href=menu;});const labels={instagram:"◎ Instagram",whatsapp:"☏ WhatsApp",tiktok:"♪ TikTok",facebook:"f Facebook"};const host=$("astro-landing-socials");if(host){host.innerHTML=Object.entries(labels).filter(([key])=>data[key]).map(([key,label])=>'<a href="'+esc(data[key])+'" target="_blank" rel="noopener">'+label+' ↗</a>').join("")||'<span style="color:#aaa;font-size:13px">Adicione seus links na configuração da Minha Página.</span>';}}
-$("open-my-page-card")?.addEventListener("click",()=>{astroMyPageRender();showAdminScreen("admin-my-page-screen","astro");});
+$("open-my-page-card")?.addEventListener("click",()=>{window.open("astro.html","_blank","noopener");});
+$("open-my-page-settings-card")?.addEventListener("click",()=>{astroMyPageRender();showAdminScreen("admin-my-page-screen","astro");});
 $("my-page-back-astro")?.addEventListener("click",()=>showAdminScreen("admin-astro-screen","astro"));
 $("my-page-save-btn")?.addEventListener("click",astroMyPageSave);
 $("my-page-preview-btn")?.addEventListener("click",()=>{astroMyPageSave();showAdminScreen("astro-public-page-screen","astro");window.scrollTo({top:0,behavior:"smooth"});});
