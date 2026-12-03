@@ -6618,14 +6618,19 @@ async function generateFinalRankingImage(){
  ctx.fillText("POS.",122,y0+33);ctx.fillText("JOGADOR",230,y0+33);
  ctx.textAlign="right";
  ctx.fillText("PONTOS",800,y0+33);ctx.fillText("DESCARTES",1050,y0+33);ctx.fillText("PONTUAÇÃO FINAL",1320,y0+33);
- rows.forEach((row,index)=>{
-  const y=y0+52+index*rowHeight;
+ const firstTenCount=Math.min(10,rows.length);
+  ctx.fillStyle="rgba(53,185,121,.16)";ctx.fillRect(50,y0+52,width-100,groupHeaderHeight);
+  ctx.fillStyle="#35b979";ctx.fillRect(50,y0+52,5,groupHeaderHeight);
+  ctx.textAlign="left";ctx.fillStyle="#8be7b7";ctx.font="800 15px Arial";ctx.fillText("MESA FINAL",70,y0+77);
+  ctx.textAlign="right";ctx.fillStyle="#8be7b7";ctx.font="700 11px Arial";ctx.fillText("CLASSIFICADOS • TOP 10",width-70,y0+76);
+  rows.forEach((row,index)=>{
+  const y=y0+52+groupHeaderHeight+index*rowHeight;
   const podiumColors=["#ffd166","#d9dce2","#d99a70"];
   const podiumFills=["#332a18","#292d33","#30231d"];
-  const positionNumber=parseInt(row.position,10),isFinalTableQualified=positionNumber>=4&&positionNumber<=10;
-  ctx.fillStyle=index<3?podiumFills[index]:(isFinalTableQualified?"rgba(45,155,105,.28)":(index%2===0?"#211d22":"#19161b"));
+  const positionNumber=parseInt(row.position,10),isFinalTableTopTen=positionNumber>=1&&positionNumber<=10;
+  ctx.fillStyle=index<3?podiumFills[index]:(isFinalTableTopTen?"rgba(45,155,105,.28)":(index%2===0?"#211d22":"#19161b"));
   ctx.fillRect(50,y,width-100,rowHeight);
-  if(isFinalTableQualified){ctx.fillStyle="#35b979";ctx.fillRect(50,y,7,rowHeight);ctx.strokeStyle="rgba(83,220,155,.7)";ctx.lineWidth=1.5;ctx.strokeRect(50,y,width-100,rowHeight);}
+  if(isFinalTableTopTen){ctx.fillStyle="#35b979";ctx.fillRect(50,y,7,rowHeight);ctx.strokeStyle="rgba(83,220,155,.7)";ctx.lineWidth=1.5;ctx.strokeRect(50,y,width-100,rowHeight);}
   if(index<3){
    ctx.fillStyle=podiumColors[index];ctx.fillRect(50,y,8,rowHeight);
    ctx.strokeStyle=podiumColors[index];ctx.lineWidth=2;ctx.strokeRect(50,y,width-100,rowHeight);
@@ -6645,7 +6650,8 @@ async function generateFinalRankingImage(){
   ctx.fillText(row.total,800,y+47);ctx.fillText(row.discarded,1050,y+47);
   ctx.font="800 25px Arial";ctx.fillStyle="#fff";ctx.fillText(row.final,1320,y+47);
  });
- ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="16px Arial";
+ if(firstTenCount>0){const bracketTop=y0+52+groupHeaderHeight,bracketBottom=bracketTop+firstTenCount*rowHeight;ctx.strokeStyle="#35b979";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(43,bracketTop);ctx.lineTo(43,bracketBottom);ctx.stroke();ctx.strokeStyle="rgba(83,220,155,.85)";ctx.lineWidth=1.5;ctx.strokeRect(50,bracketTop,width-100,firstTenCount*rowHeight);}
+  ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="16px Arial";
  ctx.fillText("Classificação geral após "+publishedStageCount+" etapas, considerando o descarte dos 3 piores resultados",width/2,height-48,width-100);
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!blob){alert("Não foi possível gerar a imagem.");return;}
