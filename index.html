@@ -683,7 +683,16 @@ input:focus,select:focus {
     width: 31%;
   }
 }
- /* ===== PERFIL DO JOGADOR ===== */
+ /* ===== AVATARES DOS JOGADORES ===== */
+.player-photo-upload{display:flex;align-items:center;gap:8px;color:#bbb;font-size:12px}
+.player-photo-upload input{max-width:210px;padding:7px;font-size:11px}
+.player-avatar{width:34px;height:34px;min-width:34px;border-radius:50%;object-fit:cover;border:1px solid #555;background:#252525;vertical-align:middle}
+.player-avatar-fallback{display:inline-flex;align-items:center;justify-content:center;color:#f5443b;font-weight:900}
+.player-cell-with-photo{display:flex;align-items:center;gap:11px;min-width:0}
+.player-cell-with-photo .player-profile-link{min-width:0;text-align:left}
+@media(max-width:700px){.player-photo-upload{width:100%;flex-wrap:wrap}.player-photo-upload input{max-width:100%}}
+
+/* ===== PERFIL DO JOGADOR ===== */
 
 .profile-header {
   text-align: center;
@@ -5658,8 +5667,9 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
     <button class="btn secondary" id="calculate-points">Calcular pontos</button>
     </div>
     <div class="row">
-      <input id="player-search" list="player-suggestions" placeholder="Digite o nome do jogador..." autocomplete="off">
+      <input id="player-search" list="player-suggestions" placeholder="Nome do jogador..." autocomplete="off">
       <datalist id="player-suggestions"></datalist>
+      <label class="player-photo-upload">Foto do jogador<input id="player-photo-input" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <button class="btn secondary" id="add-player">Adicionar jogador</button>
     </div>
     <div id="player-feedback" class="notice hidden"></div>
@@ -6562,6 +6572,7 @@ async function generateFinalRankingImage(){
   position:row.children[0]?.textContent.trim()||"",
   playerId:row.querySelector("[data-player-id]")?.dataset.playerId||"",
   name:row.querySelector(".player-profile-link")?.textContent.trim()||row.children[1]?.textContent.trim()||"",
+  photo_url:players.find(p=>String(p.id)===String(row.querySelector("[data-player-id]")?.dataset.playerId))?.photo_url||"",
   total:row.children[2]?.textContent.trim()||"",
   discarded:row.children[3]?.textContent.trim()||"",
   final:row.children[4]?.textContent.trim()||""
@@ -6591,7 +6602,7 @@ async function generateFinalRankingImage(){
  const previousRanks=new Map();
  if(previousStages.length){
   const [{data:previousPlayers,error:previousPlayersError},{data:previousResults,error:previousResultsError},{data:previousAdjustments,error:previousAdjustmentsError}]=await Promise.all([
-   db.from("players").select("id,display_name").eq("is_active",true).eq("tournament_id",tournament.id),
+   db.from("players").select("id,display_name,photo_url").eq("is_active",true).eq("tournament_id",tournament.id),
    db.from("results").select("points,player_id,stage:stages!inner(id,stage_number,season_id,status)").eq("stage.season_id",season.id).eq("stage.status","published"),
    db.from("season_player_adjustments").select("player_id,points_adjustment").eq("season_id",season.id)
   ]);
@@ -6643,8 +6654,11 @@ async function generateFinalRankingImage(){
   ctx.textAlign="left";ctx.font=index<3?"800 25px Arial":"600 23px Arial";
   ctx.fillStyle=index<3?podiumColors[index]:"#f5443b";
   ctx.fillText(row.position,122,y+47);
-  ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
-  ctx.fillText(row.name.length>30?row.name.slice(0,27)+"...":row.name,230,y+47);
+  const avatarX=250,avatarY=y+rowHeight/2,avatarSize=42;
+  if(row.photo_url){const avatar=await loadRankingAvatar(row.photo_url);if(avatar){ctx.save();ctx.beginPath();ctx.arc(avatarX,avatarY,avatarSize/2,0,Math.PI*2);ctx.clip();ctx.drawImage(avatar,avatarX-avatarSize/2,avatarY-avatarSize/2,avatarSize,avatarSize);ctx.restore();}}
+  else{ctx.fillStyle="#343039";ctx.beginPath();ctx.arc(avatarX,avatarY,avatarSize/2,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f5443b";ctx.font="700 22px Arial";ctx.textAlign="center";ctx.fillText("♠",avatarX,avatarY+8);}
+  ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
+  ctx.fillText(row.name.length>28?row.name.slice(0,25)+"...":row.name,285,y+47);
   
   ctx.textAlign="right";ctx.font="600 22px Arial";ctx.fillStyle="#c9c1c4";
   ctx.fillText(row.total,800,y+47);ctx.fillText(row.discarded,1050,y+47);
@@ -6661,6 +6675,7 @@ async function generateFinalRankingImage(){
  document.body.appendChild(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+async function loadRankingAvatar(url){return new Promise(resolve=>{const image=new Image();image.crossOrigin="anonymous";image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=url;});}
 $("generate-final-ranking-image").addEventListener("click",generateFinalRankingImage);
 
 function renderRanking(list){
@@ -6933,7 +6948,7 @@ async function loadRanking(){
 
  const [{data:ps,error:pe},{data:allResults,error:re},{data:adj,error:ae},{data:allStages,error:ste}]=await Promise.all([
   db.from("players").select("id,display_name").eq("is_active",true).eq("tournament_id",tournament.id),
-  db.from("results").select("points,position,player:players(id,display_name),stage:stages!inner(id,season_id,stage_number,status)").eq("stage.season_id",s.id).eq("stage.status","published"),
+  db.from("results").select("points,position,player:players(id,display_name,photo_url),stage:stages!inner(id,season_id,stage_number,status)").eq("stage.season_id",s.id).eq("stage.status","published"),
   db.from("season_player_adjustments").select("player_id,points_adjustment").eq("season_id",s.id),
   db.from("stages").select("id,stage_number").eq("season_id",s.id).eq("status","published").order("stage_number")
  ]);
@@ -6952,12 +6967,12 @@ async function loadRanking(){
 
  const totals={};
  (ps||[]).forEach(p=>{
-  totals[p.id]={id:p.id,name:p.display_name,points:0,firstPlaces:0,stagesPlayed:0,adjustment:0};
+  totals[p.id]={id:p.id,name:p.display_name,photo_url:p.photo_url||"",points:0,firstPlaces:0,stagesPlayed:0,adjustment:0};
  });
  includedResults.forEach(r=>{
   if(!r.player)return;
   const t=totals[r.player.id]||(totals[r.player.id]={
-   id:r.player.id,name:r.player.display_name,points:0,firstPlaces:0,stagesPlayed:0,adjustment:0
+   id:r.player.id,name:r.player.display_name,photo_url:r.player.photo_url||"",points:0,firstPlaces:0,stagesPlayed:0,adjustment:0
   });
   t.points+=Number(r.points)||0;
   t.stagesPlayed++;
@@ -6990,7 +7005,7 @@ async function loadRanking(){
   const adjustment=Number((adj||[]).find(a=>a.player_id===p.id)?.points_adjustment)||0;
   const sumPoints=scores.reduce((sum,n)=>sum+n,0);
   return {
-   id:p.id,name:p.display_name,
+   id:p.id,name:p.display_name,photo_url:p.photo_url||"",
    points:sumPoints-discardedPoints+adjustment,
    sumPoints,discardedPoints,
    stagesPlayed:scores.length
@@ -7003,7 +7018,7 @@ async function loadRanking(){
  $("final-ranking").innerHTML=finalSorted.map((p,i)=>`
   <tr class="${i>=3&&i<=9?'final-table-qualified-row':''}">
    <td>${i+1}º</td>
-   <td class="player-cell"><button class="player-profile-link" data-player-id="${p.id}">${esc(p.name)}</button></td>
+   <td class="player-cell"><div class="player-cell-with-photo">${p.photo_url?'<img class="player-avatar" src="'+esc(p.photo_url)+'" alt="">':'<span class="player-avatar player-avatar-fallback">♠</span>'}<button class="player-profile-link" data-player-id="${p.id}">${esc(p.name)}</button></div></td>
    <td>${p.sumPoints.toLocaleString("pt-BR")}</td>
    <td>${p.discardedPoints.toLocaleString("pt-BR")}</td>
    <td><strong>${p.points.toLocaleString("pt-BR")}</strong></td>
@@ -10309,7 +10324,7 @@ $("add-player").addEventListener("click", async () => {
   is_active: true,
   tournament_id: tournament.id
 })
-      .select("id, display_name")
+      .select("id, display_name, photo_url")
       .single();
 
     if (error) {
@@ -10319,12 +10334,14 @@ $("add-player").addEventListener("click", async () => {
 
     player = {
       id: data.id,
-      name: data.display_name
+      name: data.display_name,
+      photo_url: data.photo_url||""
     };
 
     players.push({
       id: player.id,
       name: player.name,
+      photo_url: player.photo_url||"",
       points: 0,
       stagesPlayed: 0,
       firstPlaces: 0,
@@ -10337,6 +10354,21 @@ $("add-player").addEventListener("click", async () => {
     feedback.textContent = "Jogador adicionado à etapa!";
   }
 
+  const photoInput=$("player-photo-input");
+  const photoFile=photoInput?.files?.[0];
+  if(photoFile){
+    if(!/^image\/(jpeg|png|webp)$/.test(photoFile.type)||photoFile.size>5*1024*1024){alert("Escolha uma imagem JPG, PNG ou WEBP de até 5 MB.");return;}
+    const extension=photoFile.type==="image/png"?"png":photoFile.type==="image/webp"?"webp":"jpg";
+    const photoPath=tournament.id+"/"+player.id+"-"+Date.now()+"."+extension;
+    const {error:uploadError}=await db.storage.from("player-photos").upload(photoPath,photoFile,{contentType:photoFile.type,cacheControl:"3600",upsert:true});
+    if(uploadError){alert("Não foi possível enviar a foto: "+uploadError.message);return;}
+    const {data:publicPhoto}=db.storage.from("player-photos").getPublicUrl(photoPath);
+    const photoUrl=publicPhoto?.publicUrl||"";
+    const {error:photoUpdateError}=await db.from("players").update({photo_url:photoUrl}).eq("id",player.id);
+    if(photoUpdateError){alert("A foto foi enviada, mas não foi possível vinculá-la ao jogador: "+photoUpdateError.message);return;}
+    player.photo_url=photoUrl;const existingPlayer=players.find(p=>p.id===player.id);if(existingPlayer)existingPlayer.photo_url=photoUrl;
+    photoInput.value="";
+  }
   if (editorResults.some(r => r.player_id === player.id)) {
     alert("Esse jogador já está nesta etapa.");
     return;
