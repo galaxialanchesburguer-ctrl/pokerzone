@@ -6634,7 +6634,7 @@ async function generateFinalRankingImage(){
   ctx.fillStyle="#35b979";ctx.fillRect(50,y0+52,5,groupHeaderHeight);
   ctx.textAlign="left";ctx.fillStyle="#8be7b7";ctx.font="800 15px Arial";ctx.fillText("MESA FINAL",70,y0+77);
   ctx.textAlign="right";ctx.fillStyle="#8be7b7";ctx.font="700 11px Arial";ctx.fillText("CLASSIFICADOS • TOP 10",width-70,y0+76);
-  rows.forEach((row,index)=>{
+  for (const [index,row] of rows.entries()) {
   const y=y0+52+groupHeaderHeight+index*rowHeight;
   const podiumColors=["#ffd166","#d9dce2","#d99a70"];
   const podiumFills=["#332a18","#292d33","#30231d"];
@@ -6663,7 +6663,7 @@ async function generateFinalRankingImage(){
   ctx.textAlign="right";ctx.font="600 22px Arial";ctx.fillStyle="#c9c1c4";
   ctx.fillText(row.total,800,y+47);ctx.fillText(row.discarded,1050,y+47);
   ctx.font="800 25px Arial";ctx.fillStyle="#fff";ctx.fillText(row.final,1320,y+47);
- });
+  }
  if(firstTenCount>0){const bracketTop=y0+52+groupHeaderHeight,bracketBottom=bracketTop+firstTenCount*rowHeight;ctx.strokeStyle="#35b979";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(43,bracketTop);ctx.lineTo(43,bracketBottom);ctx.stroke();ctx.strokeStyle="rgba(83,220,155,.85)";ctx.lineWidth=1.5;ctx.strokeRect(50,bracketTop,width-100,firstTenCount*rowHeight);}
   ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="16px Arial";
  ctx.fillText("Classificação geral após "+publishedStageCount+" etapas, considerando o descarte dos 3 piores resultados",width/2,height-48,width-100);
@@ -6690,9 +6690,10 @@ function renderRanking(list){
   <tr class="${(()=>{const rank=players.findIndex(player=>player.id===p.id)+1;return rank>=4&&rank<=10?'final-table-qualified-row':''})()}">
    <td class="rank-number">${players.findIndex(player=>player.id===p.id)+1}º</td>
    <td class="player-cell">
-    <button class="player-profile-link" data-player-id="${p.id}">
-     ${esc(p.name)}
-    </button>
+    <div class="player-cell-with-photo">
+     ${p.photo_url?`<img class="player-avatar" src="${esc(p.photo_url)}" alt="">`:`<span class="player-avatar player-avatar-fallback">♠</span>`}
+     <button class="player-profile-link" data-player-id="${p.id}">${esc(p.name)}</button>
+    </div>
     ${(()=>{const rank=players.findIndex(player=>player.id===p.id)+1;return rank>=4&&rank<=10?'':''})()}
    </td>
    <td class="points-cell">${p.points.toLocaleString("pt-BR")}</td>
