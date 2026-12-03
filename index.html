@@ -6514,7 +6514,9 @@ async function generateRankingImage(){
  const headerName=await getRankingClubName();
  const rows=[...$("ranking").querySelectorAll("tr")].map(row=>({
   position:row.children[0]?.textContent.trim()||"",
+  playerId:row.querySelector("[data-player-id]")?.dataset.playerId||"",
   name:row.querySelector(".player-profile-link")?.textContent.trim()||row.children[1]?.textContent.trim()||"",
+  photo_url:getPlayerPhoto(row.querySelector("[data-player-id]")?.dataset.playerId),
   points:row.children[2]?.textContent.trim()||"",
   stages:row.children[3]?.textContent.trim()||""
  })).filter(row=>row.name && !row.name.includes("Nenhum jogador"));
@@ -6553,7 +6555,8 @@ async function generateRankingImage(){
   ctx.fillStyle=index===0?"#ffd166":index===1?"#d9dce2":index===2?"#d99a70":"#f5443b";
   ctx.fillText(row.position,82,y+47);
   ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
-  ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,205,y+47);
+  const avatar=await loadRankingAvatar(row.photo_url);if(avatar){ctx.save();ctx.beginPath();ctx.arc(250,y+38,22,0,Math.PI*2);ctx.clip();ctx.drawImage(avatar,228,y+16,44,44);ctx.restore();}
+  ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,285,y+47);
   
   ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 24px Arial";
   ctx.fillText(row.points,950,y+47);
@@ -6951,8 +6954,17 @@ $("profile-content").addEventListener("change",async event=>{
       '<div class="empty">Não foi possível carregar o perfil.</div>';
   }
 }
+function getPlayerPhoto(playerId,photoUrl=""){
+ if(photoUrl)return photoUrl;
+ return players.find(player=>String(player.id)===String(playerId))?.photo_url||"";
+}
+function playerAvatarMarkup(playerId,name,photoUrl="",size=34){
+ const photo=getPlayerPhoto(playerId,photoUrl);
+ return photo?'<img class="player-avatar" style="width:'+size+'px;height:'+size+'px;min-width:'+size+'px" src="'+esc(photo)+'" alt="Foto de '+esc(name||"jogador")+'">':'<span class="player-avatar player-avatar-fallback" style="width:'+size+'px;height:'+size+'px;min-width:'+size+'px">♠</span>';
+}
+
 function renderPodium(list){const positions=[{p:list[1],n:2},{p:list[0],n:1},{p:list[2],n:3}],medals=["🥇","🥈","🥉"];
- $("podium").innerHTML=positions.map(x=>`<div class="podium-card ${x.n===1?"first":""}"><div class="medal">${medals[x.n-1]}</div><div class="player-name">${esc(x.p?.name||"—")}</div><div class="points">${x.p?x.p.points.toLocaleString("pt-BR"):"0"} <small>PTS</small></div><div class="position-label">${x.n}º LUGAR</div></div>`).join("")}
+ $("podium").innerHTML=positions.map(x=>`<div class="podium-card ${x.n===1?"first":""}"><div class="medal">${medals[x.n-1]}</div>${x.p?playerAvatarMarkup(x.p.id,x.p.name,x.p.photo_url,58):""}<div class="player-name">${esc(x.p?.name||"—")}</div><div class="points">${x.p?x.p.points.toLocaleString("pt-BR"):"0"} <small>PTS</small></div><div class="position-label">${x.n}º LUGAR</div></div>`).join("")}
 async function loadRanking(){
  if(!tournament){
   console.warn("Nenhum torneio selecionado.");
@@ -7006,7 +7018,7 @@ async function loadRanking(){
  $("season-status").innerHTML="<span>●</span> Temporada ativa";
 
  const [{data:ps,error:pe},{data:allResults,error:re},{data:adj,error:ae},{data:allStages,error:ste}]=await Promise.all([
-  db.from("players").select("id,display_name").eq("is_active",true).eq("tournament_id",tournament.id),
+  db.from("players").select("id,display_name,photo_url").eq("is_active",true).eq("tournament_id",tournament.id),
   db.from("results").select("points,position,player:players(id,display_name,photo_url),stage:stages!inner(id,season_id,stage_number,status)").eq("stage.season_id",s.id).eq("stage.status","published"),
   db.from("season_player_adjustments").select("player_id,points_adjustment").eq("season_id",s.id),
   db.from("stages").select("id,stage_number").eq("season_id",s.id).eq("status","published").order("stage_number")
@@ -9083,7 +9095,7 @@ async function openStageInfoModal(stageId){
 
   const {data:results,error}=await db
     .from("results")
-    .select("position,points,player:players(display_name)")
+    .select("position,points,player:players(id,display_name,photo_url)")
     .eq("stage_id",stageId)
     .order("position");
   const ranking=$("stage-info-modal-ranking");
@@ -9095,7 +9107,7 @@ async function openStageInfoModal(stageId){
   }
   ranking.innerHTML=results?.length
     ? '<div class="table-wrap"><table class="stage-info-modal-table"><thead><tr><th>POSIÇÃO</th><th>JOGADOR</th><th>PONTOS</th></tr></thead><tbody>'+
-      results.map(player=>'<tr><td>'+esc(player.position)+'º</td><td>'+esc(player.player?.display_name||"Jogador")+'</td><td>'+Number(player.points||0).toLocaleString("pt-BR")+'</td></tr>').join("")+
+      results.map(player=>'<tr><td>'+esc(player.position)+'º</td><td><div class="player-cell-with-photo">'+playerAvatarMarkup(player.player?.id,player.player?.display_name,player.player?.photo_url)+'<span>'+esc(player.player?.display_name||"Jogador")+'</span></div></td><td>'+Number(player.points||0).toLocaleString("pt-BR")+'</td></tr>').join("")+
       '</tbody></table></div>'
     : '<div class="empty">Nenhum jogador ou pontuação cadastrada nesta etapa.</div>';
 }
@@ -9284,6 +9296,8 @@ function updatePlayerSuggestions() {
  async function generateStageRankingImage(stage, results){
  const rows=(results||[]).map(player=>({
   position:String(player.position??""),
+  playerId:player.player_id||player.player?.id||"",
+  photo_url:getPlayerPhoto(player.player_id||player.player?.id,player.player?.photo_url||player.photo_url||""),
   name:String(player.name||player.player?.display_name||"Jogador"),
   points:Number(player.points||0).toLocaleString("pt-BR")
  })).filter(row=>row.name);
@@ -9323,7 +9337,8 @@ function updatePlayerSuggestions() {
   ctx.fillStyle=index===0?"#ffd166":index===1?"#d9dce2":index===2?"#d99a70":"#f5443b";
   ctx.fillText(row.position+"º",82,y+47);
   ctx.fillStyle="#fff";ctx.font=index<3?"700 24px Arial":"500 22px Arial";
-  ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,205,y+47);
+  const avatar=await loadRankingAvatar(row.photo_url);if(avatar){ctx.save();ctx.beginPath();ctx.arc(250,y+38,22,0,Math.PI*2);ctx.clip();ctx.drawImage(avatar,228,y+16,44,44);ctx.restore();}
+  ctx.fillText(row.name.length>34?row.name.slice(0,31)+"...":row.name,285,y+47);
   ctx.textAlign="right";ctx.fillStyle="#fff";ctx.font="800 24px Arial";
   ctx.fillText(row.points,950,y+47);
  });
@@ -9409,7 +9424,7 @@ resultsContent.innerHTML =
 
   const { data, error } = await db
     .from("results")
-    .select("position,points,player:players(display_name)")
+    .select("position,points,player:players(id,display_name,photo_url)")
     .eq("stage_id", id)
     .order("position");
 
@@ -9433,7 +9448,7 @@ resultsContent.innerHTML =
   const podiumHtml = podium.map((player, index) => `
     <div class="stage-podium-item">
       <span>${index + 1}º LUGAR</span>
-      <strong>${esc(player?.player?.display_name || "—")}</strong>
+      <strong>${player?playerAvatarMarkup(player.player?.id,player.player?.display_name,player.player?.photo_url,38):""}${esc(player?.player?.display_name || "—")}</strong>
       <small>${player ? player.points.toLocaleString("pt-BR") + " pontos" : "—"}</small>
     </div>
   `).join("");
@@ -9442,7 +9457,7 @@ resultsContent.innerHTML =
     ? results.map(player => `
         <tr>
           <td>${player.position}º</td>
-          <td>${esc(player.player?.display_name || "Jogador")}</td>
+          <td><div class="player-cell-with-photo">${playerAvatarMarkup(player.player?.id,player.player?.display_name,player.player?.photo_url)}<span>${esc(player.player?.display_name || "Jogador")}</span></div></td>
           <td>${player.points.toLocaleString("pt-BR")}</td>
         </tr>
       `).join("")
@@ -9546,7 +9561,7 @@ async function openStage(id) {
 
   const { data, error } = await db
     .from("results")
-    .select("id,player_id,position,points,player:players(id,display_name)")
+    .select("id,player_id,position,points,player:players(id,display_name,photo_url)")
     .eq("stage_id", selectedStage.id)
     .order("position");
 
@@ -9561,6 +9576,7 @@ async function openStage(id) {
     id: row.id,
     player_id: row.player_id,
     name: row.player?.display_name || "Jogador",
+    photo_url:row.player?.photo_url||"",
     position: row.position,
     points: row.points
   }));
@@ -9632,7 +9648,7 @@ async function loadStageCommandCards() {
   const linkedPlayerIds=[...new Set(rows.map(command=>command.tournament_player_id).filter(Boolean))];
   const [customerResult,playerResult]=await Promise.all([
     linkedCustomerIds.length?db.from("club_players").select("id,name").in("id",linkedCustomerIds):Promise.resolve({data:[],error:null}),
-    linkedPlayerIds.length?db.from("players").select("id,display_name").in("id",linkedPlayerIds):Promise.resolve({data:[],error:null})
+    linkedPlayerIds.length?db.from("players").select("id,display_name,photo_url").in("id",linkedPlayerIds):Promise.resolve({data:[],error:null})
   ]);
   if(customerResult.error||playerResult.error){grid.innerHTML='<div class="notice">Não foi possível carregar os nomes das comandas: '+esc((customerResult.error||playerResult.error).message)+'</div>';return;}
   const customersById=new Map((customerResult.data||[]).map(item=>[item.id,item]));
@@ -9751,7 +9767,7 @@ async function createStageCommandForCustomer(customer,buyinEnabled=true){
   if(stageError){content.innerHTML='<div class="notice">Não foi possível identificar a etapa: '+esc(stageError.message)+'</div>';return;}
   if(stageInfo?.tournament_id){
     const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim().toLowerCase();
-    const {data:playersData,error:playersError}=await db.from("players").select("id,display_name").eq("tournament_id",stageInfo.tournament_id).eq("is_active",true);
+    const {data:playersData,error:playersError}=await db.from("players").select("id,display_name,photo_url").eq("tournament_id",stageInfo.tournament_id).eq("is_active",true);
     if(playersError){content.innerHTML='<div class="notice">Não foi possível localizar o jogador no torneio: '+esc(playersError.message)+'</div>';return;}
     tournamentPlayer=(playersData||[]).find(player=>normalize(player.display_name)===normalize(customer.name));
     if(!tournamentPlayer){
@@ -10082,11 +10098,11 @@ function renderStagePlayerCommand(history=[],searchTerm=""){
       const {data:stageInfo,error:stageError}=await db.from("stages").select("id,tournament_id").eq("id",currentStage.id).single();
       if(stageError||!stageInfo?.tournament_id){alert(stageError?.message||"Etapa sem torneio vinculado.");button.disabled=false;return;}
       if(!tournamentPlayerId){
-        const {data:playersData,error:playersError}=await db.from("players").select("id,display_name").eq("tournament_id",stageInfo.tournament_id).eq("is_active",true);
+        const {data:playersData,error:playersError}=await db.from("players").select("id,display_name,photo_url").eq("tournament_id",stageInfo.tournament_id).eq("is_active",true);
         if(playersError){alert(playersError.message);button.disabled=false;return;}
         const norm=v=>String(v||"").normalize("NFD").replace(new RegExp("[\\u0300-\\u036f]","g"),"").trim().toLowerCase();
         let found=(playersData||[]).find(p=>norm(p.display_name)===norm(stageCommandSelectedCustomer.name));
-        if(!found){const {data:newPlayer,error:newPlayerError}=await db.from("players").insert({full_name:stageCommandSelectedCustomer.name.toLocaleUpperCase("pt-BR"),display_name:stageCommandSelectedCustomer.name.toLocaleUpperCase("pt-BR"),is_active:true,tournament_id:stageInfo.tournament_id}).select("id,display_name").single();if(newPlayerError){alert(newPlayerError.message);button.disabled=false;return;}found=newPlayer;}
+        if(!found){const {data:newPlayer,error:newPlayerError}=await db.from("players").insert({full_name:stageCommandSelectedCustomer.name.toLocaleUpperCase("pt-BR"),display_name:stageCommandSelectedCustomer.name.toLocaleUpperCase("pt-BR"),is_active:true,tournament_id:stageInfo.tournament_id}).select("id,display_name,photo_url").single();if(newPlayerError){alert(newPlayerError.message);button.disabled=false;return;}found=newPlayer;}
         tournamentPlayerId=found.id;
       }
       const [{data:details,error:detailsError},{data:entries,error:entriesError}]=await Promise.all([
@@ -10185,7 +10201,8 @@ function renderResultRows() {
         .map(r => `
           <tr>
             <td class="player-cell">
-  <div class="row">
+  <div class="row" style="align-items:center;gap:8px">
+    ${playerAvatarMarkup(r.player_id,r.name,r.photo_url)}
     <select
       data-player="${r.player_id}"
       ${canEditStage ? "" : "disabled"}
@@ -12242,7 +12259,7 @@ async function importGeneralRankingPlayersToClients(){
       {data:results,error:resultsError},
       {data:adjustments,error:adjustmentsError}
     ]=await Promise.all([
-      db.from("players").select("id,display_name").eq("is_active",true).eq("tournament_id",tournament.id),
+      db.from("players").select("id,display_name,photo_url").eq("is_active",true).eq("tournament_id",tournament.id),
       db.from("results").select("points,position,player:players(id,display_name),stage:stages!inner(id,season_id,status)").eq("stage.season_id",season.id).eq("stage.status","published"),
       db.from("season_player_adjustments").select("player_id,points_adjustment").eq("season_id",season.id)
     ]);
