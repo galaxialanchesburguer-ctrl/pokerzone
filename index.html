@@ -5832,6 +5832,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function msg(text){$("connection-status").textContent=text}
 let stageEditorReturnVisible = false;
 function showTab(id){
+  saveLastPageState({viewType:"tournament",tabId:id,screenId:null});
   $("home-tournaments").classList.add("hidden");
   if (id !== "stages-view") {
     if (!$("stage-editor").classList.contains("hidden")) {
@@ -7774,12 +7775,22 @@ function setPublicHomeChrome(visible) {
   // A apresentação institucional/comercial original fica para todos os perfis administrativos.
   if (marketing) marketing.classList.toggle("hidden", !visible || !isStaff);
 }
+const PZ_LAST_PAGE_KEY = "pokerzone_last_page_v1";
+function readLastPageState() {
+  try { return JSON.parse(localStorage.getItem(PZ_LAST_PAGE_KEY) || "null"); } catch(error) { return null; }
+}
+function saveLastPageState(patch) {
+  try { const current=readLastPageState()||{}; localStorage.setItem(PZ_LAST_PAGE_KEY,JSON.stringify({...current,...patch,updatedAt:Date.now()})); }
+  catch(error) { console.warn("Não foi possível salvar a página atual:",error); }
+}
 function setAdminSidebarActive(key) {
   document.querySelectorAll("[data-admin-nav]").forEach(button => {
     button.classList.toggle("active", button.dataset.adminNav === key);
   });
+  if(key) saveLastPageState({navKey:key});
 }
 function showAdminHome() {
+  saveLastPageState({viewType:"home",screenId:null,tournamentId:null,tabId:null,navKey:"home"});
   $("admin-calendar-screen")?.classList.add("hidden");
   $("admin-counter-screen")?.classList.add("hidden");
   $("admin-astro-screen")?.classList.add("hidden");
@@ -7797,6 +7808,7 @@ function showAdminHome() {
   setAdminSidebarActive("home");
 }
 async function openAdminClubs() {
+  saveLastPageState({viewType:"clubs",screenId:null,tournamentId:null,tabId:null,navKey:"clubs"});
   hideStageSidebar();
   setPublicHomeChrome(false);
   if (!isStaff) return;
@@ -7856,6 +7868,7 @@ function openAdminTournamentSection(tabId, navKey) {
 }
 function showAdminScreen(screenId, navKey) {
   if (!isStaff) return;
+  saveLastPageState({viewType:"screen",screenId,navKey,tournamentId:null,tabId:null});
   hideStageSidebar();
   $("tournament-tree")?.classList.add("hidden");
   $("admin-sidebar")?.classList.remove("mobile-expanded");
@@ -10733,6 +10746,7 @@ async function generateTournamentFlyer(){
 }
 
 async function openTournament(selectedTournament) {
+  saveLastPageState({viewType:"tournament",tournamentId:selectedTournament?.id||null,tabId:"tournament-info-view",screenId:null,navKey:"tournament-info"});
   if (blindClockTick) {
     clearInterval(blindClockTick);
     blindClockTick = null;
@@ -14321,9 +14335,27 @@ async function init(){
       return;
     }
 
-    $("home-tournaments").classList.remove("hidden");
-    $("tournament-app").classList.add("hidden");
+async function restoreLastPage(){
+ const state=readLastPageState(); if(!state||!isStaff)return false;
+ try{
+  if(state.viewType==="screen"&&state.screenId){
+   showAdminScreen(state.screenId,state.navKey||"astro");
+   if(state.screenId==="admin-calendar-screen")await loadAdminCalendar();
+   if(state.screenId==="admin-counter-screen")updateCashCounter();
+   return true;
+  }
+  if(state.viewType==="tournament"&&state.tournamentId){
+   const {data:selected,error}=await db.from("tournaments").select("*").eq("id",state.tournamentId).maybeSingle();
+   if(!error&&selected){await openTournament(selected);if(state.tabId&&state.tabId!=="tournament-info-view")showTab(state.tabId);return true;}
+  }
+  if(state.viewType==="clubs"||state.navKey==="clubs"){await openAdminClubs();return true;}
+  if(state.navKey&&state.navKey!=="home"){await handleAdminSidebarNavigation(state.navKey);return true;}
+ }catch(error){console.warn("Não foi possível restaurar a última página:",error);}
+ return false;
+}
 
+    const restored=await restoreLastPage();
+    if(!restored){$("home-tournaments").classList.remove("hidden");$("tournament-app").classList.add("hidden");}
     msg(isStaff ? "● Acesso administrativo" : "● Supabase conectado");
   } catch(e) {
     console.error(e);
