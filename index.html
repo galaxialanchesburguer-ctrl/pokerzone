@@ -699,6 +699,11 @@ input:focus,select:focus {
   padding: 25px 15px;
 }
 
+.profile-photo-control{display:inline-flex;align-items:center;justify-content:center;margin:8px auto 0;padding:9px 15px;border:1px solid #454047;border-radius:9px;background:#211d22;color:#eee;font-size:13px;font-weight:700;cursor:pointer;transition:.2s}
+.profile-photo-control:hover{border-color:#f5443b;background:#2a2022}
+.profile-photo-control input{display:block;max-width:230px;margin-left:9px;color:#aaa;font-size:11px}
+.profile-photo-control input::file-selector-button{border:0;border-radius:6px;padding:6px 9px;background:#f5443b;color:#fff;font-weight:700;cursor:pointer}
+
 .profile-photo {
   width: 105px;
   height: 105px;
@@ -6721,6 +6726,55 @@ $("back-to-ranking").addEventListener("click", () => {
   showTab("tournament-ranking-view");
 });
 
+$("profile-content").addEventListener("change",async event=>{
+  const input=event.target.closest("#profile-photo-input");
+  if(!input)return;
+  const file=input.files?.[0];
+  const playerId=input.dataset.playerId;
+  if(!file||!playerId)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){
+    alert("Escolha uma imagem JPG, PNG ou WEBP de até 5 MB.");
+    input.value="";
+    return;
+  }
+  input.disabled=true;
+  const extension=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  const path=(tournament?.id||"players")+"/"+playerId+"-"+Date.now()+"."+extension;
+  const {error:uploadError}=await db.storage.from("player-photos").upload(path,file,{
+    contentType:file.type,cacheControl:"3600",upsert:false
+  });
+  if(uploadError){
+    alert("Não foi possível enviar a foto: "+uploadError.message);
+    input.disabled=false;
+    input.value="";
+    return;
+  }
+  const {data:publicPhoto}=db.storage.from("player-photos").getPublicUrl(path);
+  const photoUrl=publicPhoto?.publicUrl||"";
+  const {error:updateError}=await db.from("players").update({photo_url:photoUrl}).eq("id",playerId);
+  if(updateError){
+    alert("A foto foi enviada, mas não foi possível salvar no cadastro: "+updateError.message);
+    input.disabled=false;
+    return;
+  }
+  const player=players.find(item=>String(item.id)===String(playerId));
+  if(player)player.photo_url=photoUrl;
+  const header=input.closest(".profile-header");
+  const currentPhoto=header?.querySelector(".profile-photo");
+  if(currentPhoto){
+    const image=document.createElement("img");
+    image.src=photoUrl;
+    image.alt="Foto de "+(header.querySelector("h2")?.textContent||"jogador");
+    image.className="profile-photo";
+    currentPhoto.replaceWith(image);
+  }
+  const label=input.closest(".profile-photo-control");
+  if(label)label.querySelector("span").textContent="📷 Alterar foto";
+  input.disabled=false;
+  input.value="";
+  alert("Foto do jogador atualizada!");
+});
+
  async function openPlayerProfile(playerId){
   showTab("player-profile-view");
 
@@ -6802,6 +6856,10 @@ $("back-to-ranking").addEventListener("click", () => {
 
         <h2>${esc(player.display_name||player.full_name)}</h2>
         <p>Perfil do jogador</p>
+        <label class="profile-photo-control admin-only">
+          <span>📷 ${player.photo_url?"Alterar foto":"Adicionar foto"}</span>
+          <input id="profile-photo-input" data-player-id="${player.id}" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
       </div>
 
       <div class="profile-stats">
