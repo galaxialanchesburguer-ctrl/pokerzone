@@ -6731,12 +6731,13 @@ async function generateFinalPodiumImage(preview=false){
 }
 
  async function generateFinalTop10Image(preview=false){
+  const headerName=await getRankingClubName();
   const rows=(finalPodiumRanking||[]).slice(0,10);
   if(!rows.length){alert("Não há jogadores classificados no ranking final para gerar a imagem.");return;}
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1450;canvas.width=W;canvas.height=H;
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#17191f");bg.addColorStop(.55,"#08090d");bg.addColorStop(1,"#1c1013");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.fillStyle="#08090c";ctx.fillRect(0,0,W,205);ctx.fillStyle="#f5443b";ctx.fillRect(0,38,W,18);ctx.fillRect(0,82,W,8);
-  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 48px Arial";ctx.fillText("POKERZONE",W/2,145);ctx.fillStyle="#f5443b";ctx.font="900 27px Arial";ctx.fillText("RANKING FINAL • TOP 10",W/2,190);
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 48px Arial";ctx.fillText(headerName.toUpperCase(),W/2,145,900);ctx.fillStyle="#f5443b";ctx.font="900 27px Arial";ctx.fillText("RANKING FINAL • TOP 10",W/2,190);
   const cards=[{n:2,x:28,y:285,w:322,h:390,color:"#c5cbd4",dark:"#303641",tag:"2º LUGAR"},{n:1,x:379,y:245,w:322,h:430,color:"#f2c34e",dark:"#493719",tag:"CAMPEÃO"},{n:3,x:730,y:285,w:322,h:390,color:"#d58b61",dark:"#492b20",tag:"3º LUGAR"}];
   for(const q of cards){const p=rows[q.n-1];if(!p)continue;
    const g=ctx.createLinearGradient(q.x,q.y,q.x+q.w,q.y+q.h);g.addColorStop(0,q.dark);g.addColorStop(1,"#101116");ctx.fillStyle=g;ctx.strokeStyle=q.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x+18,q.y);ctx.lineTo(q.x+q.w-18,q.y);ctx.lineTo(q.x+q.w,q.y+22);ctx.lineTo(q.x+q.w,q.y+q.h);ctx.lineTo(q.x,q.y+q.h);ctx.lineTo(q.x,q.y+22);ctx.closePath();ctx.fill();ctx.stroke();
