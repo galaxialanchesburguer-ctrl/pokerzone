@@ -4245,7 +4245,7 @@ footer{background:#100b0c!important;border-color:#3b171a!important;color:#9b888a
 .pz-player-kicker,.pz-section-heading>div>span{color:#f36a70;font-size:10px;font-weight:900;letter-spacing:1.6px}
 .pz-player-name h2{font-size:clamp(25px,4vw,38px);font-weight:900;margin:8px 0;color:#fff;overflow-wrap:anywhere}
 .pz-player-name p{color:#aaa;font-size:14px}
-.pz-player-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.pz-player-actions .btn{margin:0;font-size:12px;padding:9px 13px;display:inline-flex;align-items:center;gap:7px}.pz-follow-player{border-color:#69572a!important;color:#f4d36b!important}.pz-follow-player.is-following{background:#342b16!important;border-color:#a88736!important;color:#ffdf76!important}
+.pz-player-name{position:relative;padding-right:94px}.pz-player-actions{position:absolute;right:0;top:0;display:flex;gap:7px;margin:0;flex-wrap:nowrap}.pz-player-actions .btn{margin:0;width:36px;height:36px;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1;border-radius:9px}.pz-follow-player{border-color:#69572a!important;color:#f4d36b!important}.pz-follow-player.is-following{background:#342b16!important;border-color:#a88736!important;color:#ffdf76!important}.pz-share-profile{color:#ddd!important;border-color:#514448!important}
 .pz-player-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .pz-player-tags span{background:#302022;border:1px solid #553035;color:#ddd;border-radius:5px;padding:6px 9px;font-size:11px}
 .pz-player-position{z-index:1;min-width:155px;text-align:center;padding:18px 24px;border-left:1px solid #493034}
@@ -6979,7 +6979,7 @@ $("profile-content").addEventListener("click",event=>{
  const isFollowing=pzToggleFollowPlayer(followButton.dataset.followPlayer);
  followButton.classList.toggle("is-following",isFollowing);
  followButton.setAttribute("aria-pressed",String(isFollowing));
- followButton.textContent=isFollowing?"★ Seguindo":"☆ Favoritar jogador";
+ followButton.textContent=isFollowing?"★":"☆";followButton.setAttribute("aria-label",isFollowing?"Deixar de seguir jogador":"Favoritar jogador");followButton.title=isFollowing?"Deixar de seguir":"Favoritar";
 });
 $("profile-content").addEventListener("click",async event=>{
  const shareButton=event.target.closest("[data-share-player-profile]");
@@ -7154,7 +7154,7 @@ function openPlayerProfile(playerId){
             <h2>${esc(playerName)}</h2>
             <p>Temporada ${esc(season?.name||"atual")}</p>
             <div class="pz-player-tags"><span>♠ Jogador</span><span>${results.length} participações</span></div>
-            <div class="pz-player-actions"><button type="button" class="btn secondary pz-follow-player ${pzIsPlayerFollowed(player.id)?"is-following":""}" data-follow-player="${player.id}" aria-pressed="${pzIsPlayerFollowed(player.id)}">${pzIsPlayerFollowed(player.id)?"★ Seguindo":"☆ Favoritar jogador"}</button><button type="button" class="btn secondary pz-share-profile" data-share-player-profile="${player.id}">↗ Compartilhar perfil</button></div>
+            <div class="pz-player-actions"><button type="button" class="btn secondary pz-follow-player ${pzIsPlayerFollowed(player.id)?"is-following":""}" data-follow-player="${player.id}" aria-label="${pzIsPlayerFollowed(player.id)?"Deixar de seguir jogador":"Favoritar jogador"}" title="${pzIsPlayerFollowed(player.id)?"Deixar de seguir":"Favoritar"}" aria-pressed="${pzIsPlayerFollowed(player.id)}">${pzIsPlayerFollowed(player.id)?"★":"☆"}</button><button type="button" class="btn secondary pz-share-profile" data-share-player-profile="${player.id}" aria-label="Compartilhar perfil" title="Compartilhar perfil">↗</button></div>
           </div>
         </div>
         <div class="pz-player-position">
