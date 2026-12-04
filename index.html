@@ -6981,7 +6981,8 @@ $("profile-content").addEventListener("click",async event=>{
  url.searchParams.delete("clubclock");url.searchParams.delete("clock");
  url.searchParams.set("profile",playerId);
  url.searchParams.set("tournament",tournament?.id||"");
- const shareData={title:"Perfil no PokerZone",text:"Confira o perfil de ${shareButton.closest(".pz-player-hero")?.querySelector(".pz-player-name h2")?.textContent||"jogador"} no PokerZone",url:url.toString()};
+ const playerName=shareButton.closest(".pz-player-hero")?.querySelector(".pz-player-name h2")?.textContent||"jogador";
+ const shareData={title:"Perfil no PokerZone",text:"Confira o perfil de "+playerName+" no PokerZone",url:url.toString()};
  try{
   if(navigator.share)await navigator.share(shareData);
   else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.toString());alert("Link do perfil copiado!");}
