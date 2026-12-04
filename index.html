@@ -6729,7 +6729,7 @@ async function generateFinalPodiumImage(){
  async function generateFinalTop10Image(){
   const rows=(finalPodiumRanking||[]).slice(0,10);
   if(!rows.length){alert("Não há jogadores classificados no ranking final para gerar a imagem.");return;}
-  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1370;canvas.width=W;canvas.height=H;
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1450;canvas.width=W;canvas.height=H;
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#17191f");bg.addColorStop(.55,"#08090d");bg.addColorStop(1,"#1c1013");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.fillStyle="#08090c";ctx.fillRect(0,0,W,205);ctx.fillStyle="#f5443b";ctx.fillRect(0,38,W,18);ctx.fillRect(0,82,W,8);
   ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 48px Arial";ctx.fillText("POKERZONE",W/2,145);ctx.fillStyle="#f5443b";ctx.font="900 27px Arial";ctx.fillText("RANKING FINAL • TOP 10",W/2,190);
@@ -6745,7 +6745,7 @@ async function generateFinalPodiumImage(){
    const av=await loadRankingAvatar(p.photo_url||""),ax=137,ay=y+rh/2,ar=27;ctx.save();ctx.beginPath();ctx.arc(ax,ay,ar,0,Math.PI*2);ctx.clip();if(av)ctx.drawImage(av,ax-ar,ay-ar,ar*2,ar*2);else{ctx.fillStyle="#343434";ctx.fillRect(ax-ar,ay-ar,ar*2,ar*2);ctx.fillStyle="#fff";ctx.font="700 24px Arial";ctx.textAlign="center";ctx.fillText("♠",ax,ay+8);}ctx.restore();
    ctx.fillStyle="#17191f";ctx.textAlign="left";ctx.font="900 25px Arial";nm=String(p.name||"JOGADOR").toUpperCase();ctx.fillText(nm.length>28?nm.slice(0,26)+"…":nm,182,y+53,610);ctx.textAlign="right";ctx.font="900 27px Arial";ctx.fillText(Number(p.points||0).toLocaleString("pt-BR")+" PTS",W-57,y+53);
   }
-  ctx.fillStyle="#aaa";ctx.textAlign="center";ctx.font="600 17px Arial";ctx.fillText((tournament?.name||"TEMPORADA").toUpperCase()+" • CLASSIFICAÇÃO OFICIAL",W/2,1328,900);ctx.fillStyle="#f5443b";ctx.fillRect(28,1348,W-56,5);
+  ctx.fillStyle="#aaa";ctx.textAlign="center";ctx.font="600 17px Arial";ctx.fillText((tournament?.name||"TEMPORADA").toUpperCase()+" • CLASSIFICAÇÃO OFICIAL",W/2,1410,900);ctx.fillStyle="#f5443b";ctx.fillRect(28,1428,W-56,5);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível gerar a imagem.");return;}
   const url=URL.createObjectURL(blob),link=document.createElement("a"),safe=(tournament?.name||"temporada").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();link.href=url;link.download="pokerzone-top-10-"+(safe||"temporada")+".png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
