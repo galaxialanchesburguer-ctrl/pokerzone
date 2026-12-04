@@ -7136,6 +7136,7 @@ async function loadRanking(){
    <td><strong>${p.points.toLocaleString("pt-BR")}</strong></td>
   </tr>
  `).join("") || '<tr><td colspan="5" class="empty">Nenhum resultado disponível.</td></tr>';
+ finalPodiumRanking=finalSorted;
  renderFinalPodium(finalSorted);
 }
  let finalPodiumRanking=[];
