@@ -8335,7 +8335,60 @@ function pricingPrintTechnicalSheet(productId){
  const body=rows.map((row,index)=>'<tr><td style="padding:10px;border-bottom:1px solid #ddd">'+(index+1)+'</td><td style="padding:10px;border-bottom:1px solid #ddd">'+pricingEscape(row.name)+'</td><td style="padding:10px;border-bottom:1px solid #ddd">'+pricingEscape(row.used??"—")+' '+pricingEscape(row.unit||"")+'</td></tr>').join("");
  const w=window.open("","_blank","width=900,height=1100");
  if(!w){alert("Permita pop-ups para imprimir a ficha técnica.");return;}
- w.document.write('<html><head><meta charset="UTF-8"><title>Ficha técnica</title></head><body style="font-family:Arial;padding:35px;color:#222"><div style="display:flex;align-items:center;gap:24px;border-bottom:4px solid #ed3038;padding-bottom:20px">'+image+'<div><small style="color:#ed3038;font-weight:bold;letter-spacing:3px">FICHA TÉCNICA</small><h1 style="font-size:30px;margin:10px 0">'+pricingEscape(item.product||"Produto sem nome")+'</h1><b>'+(item.isCombo?"COMBO":"LANCHE / PRODUTO")+'</b></div></div><h2 style="margin-top:28px">Ingredientes e quantidades</h2><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#222;color:white"><th style="padding:10px">#</th><th style="padding:10px">Ingrediente</th><th style="padding:10px">Quantidade utilizada</th></tr></thead><tbody>'+(body||'<tr><td colspan="3" style="padding:20px">Nenhum ingrediente cadastrado.</td></tr>')+'</tbody></table><p style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px;color:#888;font-size:11px">Ficha técnica do produto • '+new Date().toLocaleDateString("pt-BR")+'</p></body></html>');
+ w.document.write('<html><head><meta charset="UTF-8"><title>Ficha técnica</title></head><body style="font-family:Arial;padding:35px;color:#222"><div style="display:flex;align-items:center;gap:24px;border-bottom:4px solid #ed3038;padding-bottom:20px">'+image+'<div><small style="color:#ed3038;font-weight:bold;letter-spacing:3px">FICHA TÉCNICA</small><h1 style="font-size:30px;margin:10px 0">'+pricingEscape(item.product||"Produto sem nome")+'</h1><b>'+(item.isCombo?"COMBO":"LANCHE / PRODUTO")+'</b></div></div><h2 style="margin-top:28px">Ingredientes e quantidades</h2><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr style="background:#222;color:white"><th style="padding:10px">#</th><th style="padding:10px">Ingrediente</th><th style="padding:10px">Quantidade utilizada</th></tr></thead><tbody>'+(body||'<tr><td colspan="3" style="padding:20px">Nenhum ingrediente cadastrado.</td></tr>')+'</tbody></table><p style="margin-top:40px;border-top:1px solid #ddd;padding-top:12px;color:#888;font-size:11px">Ficha técnica do produto • '+new Date().toLocaleDateString("pt-BR")+'</p>
+<script>
+<!-- POKERZONE_LOGIN_FALLBACK -->
+(function(){
+  const SUPABASE_URL="https://fwwkmpnwsyppctxgetkj.supabase.co";
+  const SUPABASE_KEY="sb_publishable_SlbpXf6oi5Bw70ABeYp0Eg_nrZ9bQqm";
+  let busy=false;
+  async function submitLogin(event){
+    if(event){event.preventDefault();event.stopPropagation();if(event.stopImmediatePropagation)event.stopImmediatePropagation();}
+    if(busy)return;
+    const emailInput=document.getElementById("email");
+    const passwordInput=document.getElementById("password");
+    const button=document.getElementById("login-btn");
+    const message=document.getElementById("login-message");
+    if(!emailInput||!passwordInput||!button||!message)return;
+    const email=emailInput.value.trim();
+    const password=passwordInput.value;
+    message.textContent="";
+    if(!email||!password){message.textContent="Informe seu e-mail e sua senha.";return;}
+    if(!window.supabase||!window.supabase.createClient){
+      message.textContent="O serviço de acesso não carregou. Atualize a página e tente novamente.";
+      return;
+    }
+    busy=true;
+    button.disabled=true;
+    button.textContent="Entrando...";
+    try{
+      const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      const {data,error}=await client.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      if(!data||!data.session)throw new Error("Login não confirmado. Tente novamente.");
+      message.textContent="Acesso confirmado! Carregando o PokerZone...";
+      window.location.reload();
+    }catch(error){
+      console.error("Falha no acesso ao PokerZone:",error);
+      message.textContent=error.message==="Invalid login credentials"?"E-mail ou senha incorretos.":"Não foi possível entrar: "+(error.message||"verifique sua conexão.");
+      busy=false;
+      button.disabled=false;
+      button.textContent="Entrar";
+    }
+  }
+  document.addEventListener("click",function(event){
+    const button=event.target&&event.target.closest?event.target.closest("#login-btn"):null;
+    if(button)submitLogin(event);
+  },true);
+  document.addEventListener("keydown",function(event){
+    if((event.key==="Enter")&&(event.target?.id==="email"||event.target?.id==="password")){
+      submitLogin(event);
+    }
+  },true);
+})();
+</script>
+
+</body></html>');
  w.document.close();setTimeout(()=>{w.focus();w.print();},500);
 }
 function pricingRenderProducts(){
