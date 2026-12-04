@@ -5683,7 +5683,7 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
     <div id="player-feedback" class="notice hidden"></div>
     </div>
     <div class="row" style="justify-content:flex-end;margin:12px 0">
-      <button type="button" class="btn secondary" id="generate-editor-stage-ranking-image">📸 Gerar imagem</button>
+      <button type="button" class="btn secondary" id="generate-editor-stage-ranking-image">📸 Gerar imagem</button><button type="button" class="btn secondary" id="preview-editor-stage-ranking-image">👁 Ver prévia</button>
     </div>
     <div class="table-wrap"><table class="editor-table"><thead><tr><th>JOGADOR</th><th>POSIÇÃO</th><th>PONTOS</th><th class="admin-only">AÇÃO</th></tr></thead><tbody id="result-rows"><tr><td colspan="4" class="empty">Selecione uma etapa.</td></tr></tbody></table></div>
   </div>
@@ -9568,7 +9568,7 @@ resultsContent.innerHTML =
 
     <div class="ranking-title-row">
       <h3 class="stage-results-heading">CLASSIFICAÇÃO COMPLETA</h3>
-      <button type="button" class="btn secondary" id="generate-stage-ranking-image-${id}">📸 Gerar imagem</button>
+      <button type="button" class="btn secondary" id="generate-stage-ranking-image-${id}">📸 Gerar imagem</button><button type="button" class="btn secondary" id="preview-stage-ranking-image-${id}">👁 Ver prévia</button>
     </div>
 
     <div class="table-wrap">
@@ -9586,7 +9586,7 @@ resultsContent.innerHTML =
       </table>
     </div>
   `;
-  $("generate-stage-ranking-image-"+id)?.addEventListener("click",()=>generateStageRankingImage(stage,results));
+  $("generate-stage-ranking-image-"+id)?.addEventListener("click",()=>generateStageRankingImage(stage,results,false));$("preview-stage-ranking-image-"+id)?.addEventListener("click",()=>generateStageRankingImage(stage,results,true));
 }
  function setStageEditorTab(tab) {
   const commands = tab === "commands";
@@ -9674,7 +9674,7 @@ async function openStage(id) {
   $("player-search").value = "";
   $("player-feedback").classList.add("hidden");
   renderResultRows();
-  $("generate-editor-stage-ranking-image")?.addEventListener("click",()=>generateStageRankingImage(currentStage,editorResults));
+  $("generate-editor-stage-ranking-image")?.addEventListener("click",()=>generateStageRankingImage(currentStage,editorResults,false));$("preview-editor-stage-ranking-image")?.addEventListener("click",()=>generateStageRankingImage(currentStage,editorResults,true));
 
   await loadStageCommandCards();
   if (requestId !== stageLoadRequestId) return;
