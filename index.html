@@ -5453,7 +5453,7 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
  <section id="tournament-ranking-view">
   <div class="ranking-title-row">
    <h2 class="section-title">Classificação completa</h2>
-   <button class="btn secondary" id="generate-ranking-image" type="button">📸 Gerar imagem</button>
+   <span><button class="btn secondary" id="generate-ranking-image" type="button">📸 Gerar imagem</button> <button class="btn secondary" id="preview-ranking-image" type="button">👁 Ver prévia</button></span>
   </div>
   <section class="box"><div class="box-head"><h2>RANKING DA TEMPORADA</h2>
    <input class="search" id="search" type="search" placeholder="Pesquisar jogador..." autocomplete="off">
@@ -5571,12 +5571,12 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
 
  <h2 class="section-title">Pódio da temporada</h2>
  <section class="podium" id="final-podium"></section>
- <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn" id="generate-final-podium-image" type="button">🏆 GERAR IMAGEM DO PÓDIO</button></div>
- <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn secondary" id="generate-final-top10-image" type="button">🏁 GERAR IMAGEM TOP 10 • ESTILO F1</button></div>
+ <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn" id="generate-final-podium-image" type="button">🏆 GERAR IMAGEM DO PÓDIO</button><button class="btn secondary" id="preview-final-podium-image" type="button">👁 VER PRÉVIA</button></div>
+ <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn secondary" id="generate-final-top10-image" type="button">🏁 GERAR IMAGEM TOP 10 • ESTILO F1</button><button class="btn secondary" id="preview-final-top10-image" type="button">👁 VER PRÉVIA</button></div>
 
  <div class="ranking-title-row">
   <h2 class="section-title">Classificação completa</h2>
-  <button class="btn secondary" id="generate-final-ranking-image" type="button">📸 Gerar imagem</button>
+  <span><button class="btn secondary" id="generate-final-ranking-image" type="button">📸 Gerar imagem</button> <button class="btn secondary" id="preview-final-ranking-image" type="button">👁 Ver prévia</button></span>
  </div>
 
  <section class="box">
@@ -6514,7 +6514,8 @@ async function getRankingClubName(stage=null){
  }
  return tournament?.name||"POKERZONE";
 }
-async function generateRankingImage(){
+async function showRankingCanvasPreview(canvas,title){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível preparar a prévia.");return;}let m=document.getElementById("ranking-image-preview-modal");if(!m){m=document.createElement("div");m.id="ranking-image-preview-modal";m.style.cssText="position:fixed;inset:0;z-index:20000;background:#050507ed;display:flex;align-items:center;justify-content:center;padding:18px";m.innerHTML='<div style="width:min(900px,100%);max-height:94vh;background:#151316;border:1px solid #633238;border-radius:14px;overflow:hidden;display:flex;flex-direction:column"><header style="padding:14px;display:flex;justify-content:space-between;color:white;border-bottom:1px solid #38282b"><strong id="ranking-preview-title"></strong><button class="btn secondary" id="ranking-preview-close">Fechar ✕</button></header><div style="overflow:auto;padding:14px"><img id="ranking-preview-image" style="display:block;max-width:100%;height:auto;margin:auto"></div></div>';document.body.appendChild(m);m.querySelector("#ranking-preview-close").onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove();};}const img=m.querySelector("#ranking-preview-image");if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);const url=URL.createObjectURL(blob);img.src=url;img.dataset.url=url;m.querySelector("#ranking-preview-title").textContent=title;}
+async function generateRankingImage(preview=false){
  const headerName=await getRankingClubName();
  const rows=[...$("ranking").querySelectorAll("tr")].map(row=>({
   position:row.children[0]?.textContent.trim()||"",
@@ -6567,7 +6568,8 @@ async function generateRankingImage(){
  }
  ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="18px Arial";
  ctx.fillText("POKERZONE • RANKING",width/2,height-35);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ if(preview){await showRankingCanvasPreview(canvas,"Prévia • Ranking da temporada");return;}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!blob){alert("Não foi possível gerar a imagem.");return;}
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
@@ -6576,9 +6578,9 @@ async function generateRankingImage(){
  document.body.appendChild(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-$("generate-ranking-image").addEventListener("click",generateRankingImage);
+$("generate-ranking-image").addEventListener("click",()=>generateRankingImage(false));$("preview-ranking-image").addEventListener("click",()=>generateRankingImage(true));
 
-async function generateFinalRankingImage(){
+async function generateFinalRankingImage(preview=false){
  const headerName=await getRankingClubName();
  const rows=[...$("final-ranking").querySelectorAll("tr")].map(row=>({
   position:row.children[0]?.textContent.trim()||"",
@@ -6679,7 +6681,8 @@ async function generateFinalRankingImage(){
  if(firstTenCount>0){const bracketTop=y0+52+groupHeaderHeight,bracketBottom=bracketTop+firstTenCount*rowHeight;ctx.strokeStyle="#35b979";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(43,bracketTop);ctx.lineTo(43,bracketBottom);ctx.stroke();ctx.strokeStyle="rgba(83,220,155,.85)";ctx.lineWidth=1.5;ctx.strokeRect(50,bracketTop,width-100,firstTenCount*rowHeight);}
   ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="16px Arial";
  ctx.fillText("Classificação geral após "+publishedStageCount+" etapas, considerando o descarte dos 3 piores resultados",width/2,height-48,width-100);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ if(preview){await showRankingCanvasPreview(canvas,"Prévia • Ranking final");return;}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!blob){alert("Não foi possível gerar a imagem.");return;}
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  const safeName=(tournament?.name||"ranking").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();
@@ -6688,9 +6691,9 @@ async function generateFinalRankingImage(){
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function loadRankingAvatar(url){return new Promise(resolve=>{const image=new Image();image.crossOrigin="anonymous";image.onload=()=>resolve(image);image.onerror=()=>resolve(null);image.src=url;});}
-$("generate-final-ranking-image").addEventListener("click",generateFinalRankingImage);
+$("generate-final-ranking-image").addEventListener("click",()=>generateFinalRankingImage(false));$("preview-final-ranking-image").addEventListener("click",()=>generateFinalRankingImage(true));
 
-async function generateFinalPodiumImage(){
+async function generateFinalPodiumImage(preview=false){
  const top=finalPodiumRanking.slice(0,3);
  if(!top.length){alert("Ainda não há jogadores classificados para gerar o pódio.");return;}
  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1350;
@@ -6721,12 +6724,13 @@ async function generateFinalPodiumImage(){
  blocks.forEach(b=>{ctx.fillStyle=b.c;ctx.globalAlpha=.18;ctx.fillRect(b.x,b.y,b.w,b.h);ctx.globalAlpha=1;ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.fillStyle=b.c;ctx.font="900 42px Arial";ctx.textAlign="center";ctx.fillText(b.n,b.x+b.w/2,b.y+59);});
  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 26px Arial";ctx.fillText("TROFÉU  •  PREMIAÇÃO EM DINHEIRO",W/2,1185);
  ctx.fillStyle="#8f858a";ctx.font="600 18px Arial";ctx.fillText("POKERZONE  •  MESA, ESTRATÉGIA E CONQUISTA",W/2,1230);ctx.fillStyle="#f5443b";ctx.fillRect(80,1270,W-160,3);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível gerar a imagem.");return;}
+ if(preview){await showRankingCanvasPreview(canvas,"Prévia • Pódio");return;}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível gerar a imagem.");return;}
  const url=URL.createObjectURL(blob),link=document.createElement("a"),safeName=(tournament?.name||"temporada").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();
  link.href=url;link.download="podio-pokerzone-"+(safeName||"temporada")+".png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 
- async function generateFinalTop10Image(){
+ async function generateFinalTop10Image(preview=false){
   const rows=(finalPodiumRanking||[]).slice(0,10);
   if(!rows.length){alert("Não há jogadores classificados no ranking final para gerar a imagem.");return;}
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1450;canvas.width=W;canvas.height=H;
@@ -6746,12 +6750,13 @@ async function generateFinalPodiumImage(){
    ctx.fillStyle="#fff";ctx.textAlign="left";ctx.font="900 25px Arial";nm=String(p.name||"JOGADOR").toUpperCase();ctx.fillText(nm.length>28?nm.slice(0,26)+"…":nm,182,y+53,610);ctx.textAlign="right";ctx.fillStyle="#f5443b";ctx.font="900 27px Arial";ctx.fillText(Number(p.points||0).toLocaleString("pt-BR")+" PTS",W-57,y+53);
   }
   ctx.fillStyle="#aaa";ctx.textAlign="center";ctx.font="600 17px Arial";ctx.fillText((tournament?.name||"TEMPORADA").toUpperCase()+" • CLASSIFICAÇÃO OFICIAL",W/2,1410,900);ctx.fillStyle="#f5443b";ctx.fillRect(28,1428,W-56,5);
+  if(preview){await showRankingCanvasPreview(canvas,"Prévia • Top 10");return;}
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível gerar a imagem.");return;}
   const url=URL.createObjectURL(blob),link=document.createElement("a"),safe=(tournament?.name||"temporada").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();link.href=url;link.download="pokerzone-top-10-"+(safe||"temporada")+".png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
  }
- $("generate-final-top10-image").addEventListener("click",generateFinalTop10Image);
+ $("generate-final-top10-image").addEventListener("click",()=>generateFinalTop10Image(false));$("preview-final-top10-image").addEventListener("click",()=>generateFinalTop10Image(true));
 
-$("generate-final-podium-image").addEventListener("click",generateFinalPodiumImage);
+$("generate-final-podium-image").addEventListener("click",()=>generateFinalPodiumImage(false));$("preview-final-podium-image").addEventListener("click",()=>generateFinalPodiumImage(true));
 
 
 function renderRanking(list){
@@ -9376,7 +9381,7 @@ function updatePlayerSuggestions() {
     .map(p => `<option value="${esc(p.name)}"></option>`)
     .join("");
 }
- async function generateStageRankingImage(stage, results){
+ async function generateStageRankingImage(stage, results, preview=false){
  const rows=(results||[]).map(player=>({
   position:String(player.position??""),
   playerId:player.player_id||player.player?.id||"",
@@ -9427,7 +9432,8 @@ function updatePlayerSuggestions() {
  }
  ctx.textAlign="center";ctx.fillStyle="#8f8588";ctx.font="18px Arial";
  ctx.fillText(headerName.toUpperCase()+" • CLASSIFICAÇÃO DA ETAPA",width/2,height-35,width-100);
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ if(preview){await showRankingCanvasPreview(canvas,"Prévia • Etapa");return;}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  if(!blob){alert("Não foi possível gerar a imagem.");return;}
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
