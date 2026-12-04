@@ -7911,6 +7911,9 @@ async function openSidebarTournamentStages(selected, tournamentList) {
   $("admin-sidebar")?.classList.add("stages-sidebar-open");
   const backToTournaments=()=>loadSidebarTournamentListFromData(tournamentList);
   renderTournamentTreePanel("ETAPAS · "+selected.name,"Torneios",backToTournaments,'<div class="empty">Carregando etapas...</div>');
+  // Ao entrar no torneio, remove a tela anterior do clube para deixar somente o conteúdo atual.
+  $("home-tournaments")?.classList.add("hidden");
+  $("staff-tournaments-cards")?.classList.add("hidden");
   await openTournament(selected);
   showTab("stages-view");
   const {data:activeSeason,error:seasonError}=await db.from("seasons").select("id,name").eq("tournament_id",selected.id).eq("status","active").maybeSingle();
