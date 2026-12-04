@@ -7047,7 +7047,7 @@ function openPlayerPhotoCrop(src,playerId,input){
  image.onerror=()=>{alert("Não foi possível carregar essa imagem.");input.value="";};image.src=src;
 }
 
- async const PZ_FOLLOWED_PLAYERS_KEY="pokerzone_followed_players_v1";
+ const PZ_FOLLOWED_PLAYERS_KEY="pokerzone_followed_players_v1";
 function pzGetFollowedPlayers(){
  try{const value=JSON.parse(localStorage.getItem(PZ_FOLLOWED_PLAYERS_KEY)||"[]");return Array.isArray(value)?value.map(String):[];}
  catch(error){return [];}
@@ -7060,7 +7060,7 @@ function pzToggleFollowPlayer(playerId){
  catch(error){alert("Não foi possível salvar seu jogador favorito neste navegador.");return isFollowing;}
  return !isFollowing;
 }
-function openPlayerProfile(playerId){
+async function openPlayerProfile(playerId){
   showTab("player-profile-view");
 
   $("profile-content").innerHTML =
