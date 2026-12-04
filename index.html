@@ -4240,7 +4240,7 @@ footer{background:#100b0c!important;border-color:#3b171a!important;color:#9b888a
 .pz-player-identity{display:flex;align-items:center;gap:24px;min-width:0;z-index:1}
 .pz-player-photo-wrap{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
 .pz-player-hero .profile-photo{width:128px;height:128px;margin:0;border-width:3px}
-.pz-player-photo-click{position:relative;display:block;padding:0;border:0;background:transparent;border-radius:50%;cursor:pointer;line-height:0}.pz-player-photo-click:after{content:"📷";position:absolute;right:2px;bottom:2px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f5443b;border:3px solid #171112;font-size:14px;line-height:1}.pz-player-photo-click .profile-photo{cursor:pointer}.pz-player-photo-click input{display:none}
+.pz-player-photo-click{position:relative;display:block;padding:0;border:0;background:transparent;border-radius:50%;cursor:pointer;line-height:0}.pz-player-photo-click:after{content:"📷";position:absolute;right:2px;bottom:2px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#f5443b;border:3px solid #171112;font-size:14px;line-height:1}.pz-player-photo-click .profile-photo{cursor:pointer}.pz-player-photo-click input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .pz-player-name{min-width:0}
 .pz-player-kicker,.pz-section-heading>div>span{color:#f36a70;font-size:10px;font-weight:900;letter-spacing:1.6px}
 .pz-player-name h2{font-size:clamp(25px,4vw,38px);font-weight:900;margin:8px 0;color:#fff;overflow-wrap:anywhere}
@@ -6972,7 +6972,6 @@ $("back-to-ranking").addEventListener("click", () => {
   showTab("tournament-ranking-view");
 });
 
-$("profile-content").addEventListener("click",event=>{const photo=event.target.closest(".pz-player-photo-click");if(photo){event.preventDefault();photo.querySelector("#profile-photo-input")?.click();}});
 $("profile-content").addEventListener("change",event=>{
  const input=event.target.closest("#profile-photo-input");if(!input)return;
  const file=input.files?.[0],playerId=input.dataset.playerId;
