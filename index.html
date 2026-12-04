@@ -5572,6 +5572,7 @@ body.admin-sidebar-active footer{width:calc(100% - 248px)}
  <h2 class="section-title">Pódio da temporada</h2>
  <section class="podium" id="final-podium"></section>
  <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn" id="generate-final-podium-image" type="button">🏆 GERAR IMAGEM DO PÓDIO</button></div>
+ <div class="actions" style="justify-content:flex-end;margin:0 0 18px"><button class="btn secondary" id="generate-final-top10-image" type="button">🏁 GERAR IMAGEM TOP 10 • ESTILO F1</button></div>
 
  <div class="ranking-title-row">
   <h2 class="section-title">Classificação completa</h2>
@@ -6724,6 +6725,32 @@ async function generateFinalPodiumImage(){
  const url=URL.createObjectURL(blob),link=document.createElement("a"),safeName=(tournament?.name||"temporada").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();
  link.href=url;link.download="podio-pokerzone-"+(safeName||"temporada")+".png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
+
+ async function generateFinalTop10Image(){
+  const rows=(finalPodiumRanking||[]).slice(0,10);
+  if(!rows.length){alert("Não há jogadores classificados no ranking final para gerar a imagem.");return;}
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d"),W=1080,H=1370;canvas.width=W;canvas.height=H;
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#17191f");bg.addColorStop(.55,"#08090d");bg.addColorStop(1,"#1c1013");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#08090c";ctx.fillRect(0,0,W,205);ctx.fillStyle="#f5443b";ctx.fillRect(0,38,W,18);ctx.fillRect(0,82,W,8);
+  ctx.textAlign="center";ctx.fillStyle="#fff";ctx.font="900 48px Arial";ctx.fillText("POKERZONE",W/2,145);ctx.fillStyle="#f5443b";ctx.font="900 27px Arial";ctx.fillText("RANKING FINAL • TOP 10",W/2,190);
+  const cards=[{n:2,x:28,y:285,w:322,h:390,color:"#c5cbd4",dark:"#303641",tag:"2º LUGAR"},{n:1,x:379,y:245,w:322,h:430,color:"#f2c34e",dark:"#493719",tag:"CAMPEÃO"},{n:3,x:730,y:285,w:322,h:390,color:"#d58b61",dark:"#492b20",tag:"3º LUGAR"}];
+  for(const q of cards){const p=rows[q.n-1];if(!p)continue;
+   const g=ctx.createLinearGradient(q.x,q.y,q.x+q.w,q.y+q.h);g.addColorStop(0,q.dark);g.addColorStop(1,"#101116");ctx.fillStyle=g;ctx.strokeStyle=q.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x+18,q.y);ctx.lineTo(q.x+q.w-18,q.y);ctx.lineTo(q.x+q.w,q.y+22);ctx.lineTo(q.x+q.w,q.y+q.h);ctx.lineTo(q.x,q.y+q.h);ctx.lineTo(q.x,q.y+22);ctx.closePath();ctx.fill();ctx.stroke();
+   ctx.textAlign="center";ctx.fillStyle=q.color;ctx.font="900 120px Arial";ctx.globalAlpha=.2;ctx.fillText(String(q.n),q.x+q.w/2,q.y+140);ctx.globalAlpha=1;ctx.font="900 26px Arial";ctx.fillText(q.tag,q.x+q.w/2,q.y+42);
+   const av=await loadRankingAvatar(p.photo_url||""),ax=q.x+q.w/2,ay=q.y+195,ar=q.n===1?91:82;ctx.save();ctx.beginPath();ctx.arc(ax,ay,ar,0,Math.PI*2);ctx.clip();if(av)ctx.drawImage(av,ax-ar,ay-ar,ar*2,ar*2);else{ctx.fillStyle="#292932";ctx.fillRect(ax-ar,ay-ar,ar*2,ar*2);ctx.fillStyle=q.color;ctx.font="900 76px Arial";ctx.fillText("♠",ax,ay+25);}ctx.restore();ctx.strokeStyle=q.color;ctx.lineWidth=7;ctx.beginPath();ctx.arc(ax,ay,ar,0,Math.PI*2);ctx.stroke();
+   ctx.fillStyle="#fff";ctx.font="900 28px Arial";let nm=String(p.name||"JOGADOR").toUpperCase();ctx.fillText(nm.length>19?nm.slice(0,17)+"…":nm,ax,q.y+315,q.w-22);ctx.fillStyle=q.color;ctx.font="900 34px Arial";ctx.fillText(Number(p.points||0).toLocaleString("pt-BR")+" PTS",ax,q.y+360);
+  }
+  const rest=rows.slice(3),sy=715,rh=86;ctx.fillStyle="#f5443b";ctx.fillRect(28,sy,W-56,48);ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="900 20px Arial";ctx.fillText("POS.",54,sy+32);ctx.fillText("JOGADOR",155,sy+32);ctx.textAlign="right";ctx.fillText("PONTOS",W-58,sy+32);
+  for(let i=0;i<rest.length;i++){const p=rest[i],y=sy+48+i*rh;ctx.fillStyle=i%2===0?"#f1f1f2":"#dfe1e4";ctx.fillRect(28,y,W-56,rh);ctx.fillStyle="#17191f";ctx.textAlign="left";ctx.font="900 27px Arial";ctx.fillText(String(i+4),55,y+54);
+   const av=await loadRankingAvatar(p.photo_url||""),ax=137,ay=y+rh/2,ar=27;ctx.save();ctx.beginPath();ctx.arc(ax,ay,ar,0,Math.PI*2);ctx.clip();if(av)ctx.drawImage(av,ax-ar,ay-ar,ar*2,ar*2);else{ctx.fillStyle="#343434";ctx.fillRect(ax-ar,ay-ar,ar*2,ar*2);ctx.fillStyle="#fff";ctx.font="700 24px Arial";ctx.textAlign="center";ctx.fillText("♠",ax,ay+8);}ctx.restore();
+   ctx.fillStyle="#17191f";ctx.textAlign="left";ctx.font="900 25px Arial";nm=String(p.name||"JOGADOR").toUpperCase();ctx.fillText(nm.length>28?nm.slice(0,26)+"…":nm,182,y+53,610);ctx.textAlign="right";ctx.font="900 27px Arial";ctx.fillText(Number(p.points||0).toLocaleString("pt-BR")+" PTS",W-57,y+53);
+  }
+  ctx.fillStyle="#aaa";ctx.textAlign="center";ctx.font="600 17px Arial";ctx.fillText((tournament?.name||"TEMPORADA").toUpperCase()+" • CLASSIFICAÇÃO OFICIAL",W/2,1328,900);ctx.fillStyle="#f5443b";ctx.fillRect(28,1348,W-56,5);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob){alert("Não foi possível gerar a imagem.");return;}
+  const url=URL.createObjectURL(blob),link=document.createElement("a"),safe=(tournament?.name||"temporada").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();link.href=url;link.download="pokerzone-top-10-"+(safe||"temporada")+".png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ $("generate-final-top10-image").addEventListener("click",generateFinalTop10Image);
+
 $("generate-final-podium-image").addEventListener("click",generateFinalPodiumImage);
 
 
