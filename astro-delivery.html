@@ -12,6 +12,34 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.open{display:flex}.modal-box{width:min(560px,100%);max-height:90vh;overflow:auto;background:#19191c;border:1px solid #444;border-radius:16px;padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal-head h3{margin:0;font-size:19px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.span2{grid-column:1/-1}.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.notice{padding:12px 14px;border:1px solid #554322;background:#2b2417;color:#f4d99e;border-radius:9px;margin-bottom:16px;font-size:12px;line-height:1.5}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 17px;background:#26262b;border:1px solid #555;border-radius:10px;display:none;z-index:20}.toast.show{display:block}.loading{color:var(--muted);padding:30px;text-align:center}
 @media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:16px}.top{align-items:flex-start}.order-card{grid-template-columns:1fr}.order-total{text-align:left}.order-controls{justify-content:flex-start}}
 @media(max-width:520px){.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}.top{flex-wrap:wrap}.top-actions{width:100%}.top-actions .btn{flex:1}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:22px}}
+
+/* Central de pedidos Astro */
+.astro-orders-page{margin:-24px -24px 0;background:#f5f6f8;color:#374151;min-height:calc(100vh - 70px);font-family:Inter,Arial,sans-serif}
+.orders-topbar{height:52px;background:#fff;border-bottom:1px solid #e5e7eb;border-top:2px solid #eee7ff;padding:0 20px;display:flex;align-items:center;justify-content:space-between}
+.orders-heading,.orders-utilities,.orders-actions-left,.orders-actions-right{display:flex;align-items:center}
+.orders-heading{gap:10px}.orders-heading h2{font-size:16px;font-weight:650;margin:0;color:#374151}
+.orders-help{width:16px;height:16px;border:1px solid #9ca3af;border-radius:50%;display:grid;place-items:center;color:#6b7280;font-size:11px;font-weight:700}
+.orders-utilities{gap:18px;color:#4b5563;font-size:20px}.orders-printer{color:#16a34a}.orders-bell{position:relative;font-size:19px}.orders-bell b{position:absolute;right:-8px;top:-7px;width:15px;height:15px;border-radius:50%;background:#8b3dff;color:#fff;font-size:9px;display:grid;place-items:center}.orders-user{font-size:16px}
+.orders-subtoolbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.orders-actions-left{gap:10px;flex:1;min-width:0}.orders-search{height:38px;width:min(100%,340px);min-width:240px;border:1px solid #d1d5db;border-radius:6px;display:flex;align-items:center;gap:9px;padding:0 11px;color:#9ca3af}.orders-search span{font-size:20px;line-height:1}.orders-search input{border:0!important;outline:0!important;background:transparent!important;color:#374151!important;padding:0!important;width:100%;min-width:0;font-size:12px}.orders-search input::placeholder{color:#9ca3af}
+.orders-primary,.orders-secondary{height:38px;border-radius:6px;padding:0 15px;font-size:11px;font-weight:800;letter-spacing:.35px;white-space:nowrap}
+.orders-primary{background:#8b3dff;border:1px solid #8b3dff;color:#fff}.orders-primary:hover{background:#7929ed}
+.orders-actions-right{gap:10px}.orders-secondary{background:#fff;border:1px solid #d1d5db;color:#374151}.orders-secondary span{font-size:15px;margin-right:5px}
+.orders-workspace{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:12px;min-height:calc(100vh - 170px)}
+.orders-panel{background:#fff;border:1px solid #e2e8f0;border-radius:6px;min-width:0;min-height:320px;display:flex;flex-direction:column;padding:16px}
+.orders-panel-heading{font-size:13px;font-weight:700;color:#374151;padding-bottom:12px;border-bottom:1px solid #f0f1f3;margin-bottom:10px}
+.orders-filters{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}.orders-filters select{max-width:50%;min-width:0;background:#fff;color:#4b5563;border:1px solid #e5e7eb;border-radius:5px;padding:7px;font-size:11px}
+.orders-empty{flex:1;display:grid;place-items:center;text-align:center;color:#6b7280;font-size:14px;font-weight:500}
+.orders-empty-detail{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#9ca3af;font-size:13px;font-weight:500}
+.orders-box-icon{font-size:52px;line-height:1;color:#cbd5e1}
+.astro-orders-page .orders-list{display:grid;gap:9px;align-content:start}
+.astro-orders-page .order-card{background:#fff;border:1px solid #e5e7eb;border-radius:6px;padding:12px;color:#374151;box-shadow:0 1px 2px #00000008}
+.astro-orders-page .order-meta{color:#6b7280}.astro-orders-page .order-items{border-color:#e5e7eb}.astro-orders-page .order-item-options{color:#6b7280}
+.astro-orders-page .order-total{color:#374151}.astro-orders-page .order-controls .btn{font-size:10px}
+.orders-workspace.compact{grid-template-columns:1fr 1fr}.orders-workspace.compact .orders-detail-panel{display:none}
+@media(max-width:1024px){.astro-orders-page{margin:-16px -16px 0}.orders-workspace{grid-template-columns:1fr;min-height:0}.orders-panel{min-height:230px}.orders-detail-panel{min-height:190px}.orders-actions-right{margin-left:auto}}
+@media(max-width:600px){.orders-subtoolbar{align-items:stretch;padding:11px 12px}.orders-actions-left{flex-wrap:wrap}.orders-search{width:100%;min-width:100%}.orders-primary{width:100%}.orders-actions-right{width:100%;display:grid;grid-template-columns:1fr 1fr}.orders-secondary{padding:0 7px;font-size:9px}.orders-topbar{padding:0 13px}.orders-workspace{padding:10px;gap:9px}.orders-utilities{gap:13px}}
+
 </style>
 </head>
 <body>
@@ -32,10 +60,14 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width
 <div class="panel"><h3>Pedidos recentes</h3><div id="recent-orders" class="orders-list"><div class="loading">Carregando pedidos…</div></div></div>
 <div class="notice">Esta é a primeira versão operacional. O recebimento automático do iFood será ativado na etapa de integração homologada; por enquanto, os pedidos do painel são os lançados manualmente.</div>
 </section>
-<section class="page" id="page-orders">
-<div class="page-head"><div><h2>Central de pedidos</h2><p>Organize os pedidos por status e canal de venda.</p></div><button class="btn" id="new-order">＋ Novo pedido</button></div>
-<div class="toolbar"><input id="order-search" placeholder="Buscar cliente ou número do pedido"><select id="order-status-filter"><option value="">Todos os status</option><option value="received">Recebido</option><option value="confirmed">Confirmado</option><option value="preparing">Em preparo</option><option value="ready">Pronto</option><option value="out_for_delivery">Saiu para entrega</option><option value="delivered">Entregue</option><option value="cancelled">Cancelado</option></select><select id="order-source-filter"><option value="">Todos os canais</option><option value="site">Cardápio próprio</option><option value="ifood">iFood</option><option value="manual">Manual</option></select></div>
-<div id="orders-list" class="orders-list"><div class="loading">Carregando pedidos…</div></div>
+<section class="page astro-orders-page" id="page-orders">
+<div class="orders-topbar"><div class="orders-heading"><h2>Últimos pedidos</h2><span class="orders-help" title="Acompanhe e organize os pedidos">?</span></div><div class="orders-utilities"><span class="orders-apps" title="Aplicativos">▦</span><span class="orders-printer" title="Imprimir">▤</span><span class="orders-bell" title="Notificações">♧<b>6</b></span><span class="orders-user" title="Usuário">●</span></div></div>
+<div class="orders-subtoolbar"><div class="orders-actions-left"><label class="orders-search"><span>⌕</span><input id="order-search" placeholder="Pesquise por cliente ou número do pedido"></label><button class="orders-primary" id="new-order">＋ NOVO PEDIDO</button></div><div class="orders-actions-right"><button class="orders-secondary" id="orders-delivery-link"><span>⌖</span> GESTÃO DE ENTREGAS</button><button class="orders-secondary" id="orders-layout-toggle"><span>☷</span> AJUSTAR LAYOUT</button></div></div>
+<div class="orders-workspace" id="orders-workspace">
+<section class="orders-panel orders-list-panel"><div class="orders-panel-heading">Pedidos recebidos</div><div class="orders-filters"><select id="order-status-filter"><option value="">Todos os status</option><option value="received">Recebido</option><option value="confirmed">Confirmado</option><option value="preparing">Em preparo</option><option value="ready">Pronto</option><option value="out_for_delivery">Saiu para entrega</option><option value="delivered">Entregue</option><option value="cancelled">Cancelado</option></select><select id="order-source-filter"><option value="">Todos os canais</option><option value="site">Cardápio próprio</option><option value="ifood">iFood</option><option value="manual">Manual</option></select></div><div id="orders-list" class="orders-list"><div class="loading">Carregando pedidos…</div></div></section>
+<section class="orders-panel orders-secondary-panel"><div class="orders-panel-heading">Em andamento</div><div class="orders-empty">Seus pedidos aparecerão aqui</div></section>
+<section class="orders-panel orders-detail-panel"><div class="orders-empty-detail"><span class="orders-box-icon">♧</span><span>Nenhum pedido selecionado</span></div></section>
+</div>
 </section>
 <section class="page" id="page-products">
 <div class="page-head"><div><h2>Cardápio</h2><p>Cadastre produtos, preços e disponibilidade.</p></div><button class="btn" id="new-product">＋ Adicionar produto</button></div>
@@ -88,6 +120,7 @@ $("open-public-menu").onclick=()=>window.open("./astro-menu.html?loja=astro-lanc
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="../index.html"};
 $("new-product").onclick=()=>openProduct();
 $("new-order").onclick=$("new-order-top").onclick=()=>openOrder();
+$("orders-delivery-link").onclick=()=>showPage("delivery");$("orders-layout-toggle").onclick=()=> $("orders-workspace").classList.toggle("compact");
 $("product-search").oninput=renderProducts;$("category-filter").onchange=renderProducts;
 $("order-search").oninput=renderOrders;$("order-status-filter").onchange=renderOrders;$("order-source-filter").onchange=renderOrders;
 function formatOptionGroups(groups){return (Array.isArray(groups)?groups:[]).map(g=>["@"+g.name+"|"+(g.mode||"multiple")+"|"+Number(g.min||0)+"|"+Number(g.max??(g.options||[]).length),...(g.options||[]).map(o=>o.name+"|"+Number(o.price||0).toFixed(2).replace(".",","))].join("\n")).join("\n")}
