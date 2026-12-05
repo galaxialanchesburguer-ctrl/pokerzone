@@ -418,6 +418,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 #page-orders .orders-detail-section{padding:0 0 14px;border-bottom:1px solid #eef0f3;color:#374151}
 #page-orders 
 #page-orders .orders-payment-edit{margin-left:2px;width:25px;height:25px;display:inline-grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#8b3dff;font-size:14px;cursor:pointer}#page-orders .orders-payment-edit:hover{background:#f3e8ff}
+
+.payment-edit-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:18px;background:#0009}.payment-edit-modal.open{display:flex}.payment-edit-panel{width:min(410px,100%);background:#fff;border-radius:12px;padding:20px;color:#374151;box-shadow:0 18px 55px #0004}.payment-edit-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}.payment-edit-head h3{margin:0;font-size:17px}.payment-edit-close{border:0;background:transparent;color:#6b7280;font-size:24px}.payment-edit-panel p{margin:0 0 16px;color:#6b7280;font-size:13px}.payment-edit-options{display:grid;gap:8px}.payment-edit-option{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;text-align:left;font-weight:600}.payment-edit-option:hover{border-color:#8b3dff;background:#faf5ff}.payment-edit-option.selected{border-color:#8b3dff;background:#f5efff;color:#6d28d9}.payment-edit-option span:first-child{width:22px;text-align:center}.payment-edit-footer{display:flex;justify-content:flex-end;margin-top:16px}.payment-edit-cancel{border:1px solid #d1d5db;background:#fff;border-radius:7px;padding:10px 16px;color:#4b5563;font-weight:650}
 .orders-section-title{display:flex;align-items:center;gap:9px;margin-bottom:11px}
 #page-orders .orders-section-title>span:first-child{width:18px;color:#6b7280;font-size:16px;text-align:center}
 #page-orders .orders-section-title h4{margin:0;font-size:13.5px;font-weight:700;color:#374151}
@@ -636,7 +638,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 </div>
 <footer class="payment-footer"><button type="button" class="payment-back" id="payment-back">VOLTAR</button><button type="button" class="payment-finish" id="payment-finish" disabled>FINALIZAR</button></footer>
 </section></div>
-<div class="cash-change-modal" id="cash-change-modal" role="dialog" aria-modal="true" aria-label="Valor recebido em dinheiro"><section class="cash-change-panel"><h3>Pagamento em dinheiro</h3><p>Informe quanto o cliente vai entregar.</p><div class="cash-change-due"><span>Falta pagar</span><strong id="cash-change-due">R$ 0,00</strong></div><label class="cash-change-field" for="cash-received-input">Valor que o cliente vai pagar<input id="cash-received-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><div class="cash-change-result"><span id="cash-change-label">Troco</span><strong id="cash-change-value">R$ 0,00</strong></div><div class="cash-change-actions"><button type="button" class="cash-change-cancel" id="cash-change-cancel">CANCELAR</button><button type="button" class="cash-change-confirm" id="cash-change-confirm">CONFIRMAR</button></div></section></div>
+<div class="payment-edit-modal" id="payment-edit-modal" role="dialog" aria-modal="true" aria-label="Alterar forma de pagamento"><section class="payment-edit-panel"><header class="payment-edit-head"><h3>Alterar forma de pagamento</h3><button type="button" class="payment-edit-close" id="payment-edit-close" aria-label="Fechar">×</button></header><p>Selecione a nova forma de pagamento do pedido.</p><div class="payment-edit-options" id="payment-edit-options"></div><footer class="payment-edit-footer"><button type="button" class="payment-edit-cancel" id="payment-edit-cancel">Cancelar</button></footer></section></div><div class="cash-change-modal" id="cash-change-modal" role="dialog" aria-modal="true" aria-label="Valor recebido em dinheiro"><section class="cash-change-panel"><h3>Pagamento em dinheiro</h3><p>Informe quanto o cliente vai entregar.</p><div class="cash-change-due"><span>Falta pagar</span><strong id="cash-change-due">R$ 0,00</strong></div><label class="cash-change-field" for="cash-received-input">Valor que o cliente vai pagar<input id="cash-received-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><div class="cash-change-result"><span id="cash-change-label">Troco</span><strong id="cash-change-value">R$ 0,00</strong></div><div class="cash-change-actions"><button type="button" class="cash-change-cancel" id="cash-change-cancel">CANCELAR</button><button type="button" class="cash-change-confirm" id="cash-change-confirm">CONFIRMAR</button></div></section></div>
 <div id="order-preview-modal" role="dialog" aria-modal="true" aria-label="Prévia da comanda"><section class="preview-window"><header class="preview-head"><span>Prévia da comanda</span><button type="button" id="order-preview-close" aria-label="Fechar">×</button></header><div class="preview-scroll"><div class="receipt-paper" id="order-receipt-content"></div></div><footer class="preview-actions"><button type="button" id="order-preview-cancel">FECHAR</button><button type="button" id="order-preview-print">IMPRIMIR COMANDA</button></footer></section></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -873,26 +875,32 @@ async function updateStatus(id,status){const button=[...document.querySelectorAl
 // Status controlado pelo fluxo automático dos botões do pedido.
 document.addEventListener("click",e=>{const b=e.target.closest("[data-quick-status]");if(b&&!b.disabled)updateStatus(b.dataset.quickStatus,b.dataset.nextStatus)});
 
-document.addEventListener("click",async e=>{
- const b=e.target.closest("[data-edit-order-payment]");
- if(!b)return;
+let editingPaymentOrderId=null;
+const paymentEditMethods=[["Dinheiro","💵"],["Cartão de crédito","💳"],["Cartão de débito","💳"],["Pix","▦"],["Pix auto","⚡"],["Transferência","⇄"],["PicPay","●"]];
+function closePaymentEdit(){ $("payment-edit-modal").classList.remove("open");editingPaymentOrderId=null }
+$("payment-edit-close").onclick=$("payment-edit-cancel").onclick=closePaymentEdit;
+$("payment-edit-modal").addEventListener("click",e=>{if(e.target.id==="payment-edit-modal")closePaymentEdit()});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-edit-order-payment]");if(!b)return;
  const order=orders.find(x=>x.id===b.dataset.editOrderPayment);if(!order)return;
- const methods=["Dinheiro","Cartão de crédito","Cartão de débito","Pix","Pix auto","Transferência","PicPay"];
- const current=String(order.payment_method||"");
- const choice=prompt("Alterar forma de pagamento:\\n"+methods.map((m,i)=>(i+1)+". "+m).join("\\n")+"\\n\\nDigite o número da nova forma:",String(Math.max(1,methods.indexOf(current)+1)));
- if(choice===null)return;
- const method=methods[Number(choice)-1];if(!method){toast("Opção de pagamento inválida.");return}
- if(method===current){toast("A forma de pagamento já está selecionada.");return}
- b.disabled=true;
+ editingPaymentOrderId=order.id;
+ $("payment-edit-options").innerHTML=paymentEditMethods.map(([method,icon])=>'<button type="button" class="payment-edit-option '+(method===order.payment_method?"selected":"")+'" data-payment-edit-choice="'+safe(method)+'"><span>'+icon+'</span><span>'+safe(method)+'</span>'+(method===order.payment_method?'<span style="margin-left:auto">✓</span>':'')+'</button>').join("");
+ $("payment-edit-modal").classList.add("open");
+});
+$("payment-edit-options").addEventListener("click",async e=>{
+ const option=e.target.closest("[data-payment-edit-choice]");if(!option||!editingPaymentOrderId)return;
+ const order=orders.find(x=>x.id===editingPaymentOrderId);if(!order)return;
+ const method=option.dataset.paymentEditChoice,current=String(order.payment_method||"");
+ if(method===current){closePaymentEdit();return}
+ $("payment-edit-options").querySelectorAll("button").forEach(x=>x.disabled=true);
  try{
   const patch={payment_method:method};
   if(method!=="Dinheiro"){patch.amount_received=0;patch.change_amount=0}
   else if(current!=="Dinheiro"){patch.amount_received=Number(order.total||0);patch.change_amount=0}
-  const {error}=await db.from("astro_orders").update(patch).eq("id",order.id);
-  if(error)throw error;
+  const {error}=await db.from("astro_orders").update(patch).eq("id",order.id);if(error)throw error;
   orders=orders.map(x=>x.id===order.id?{...x,...patch}:x);
-  renderOrders();toast("Forma de pagamento alterada para "+method+".");
- }catch(err){console.error(err);toast("Não foi possível alterar o pagamento: "+(err.message||"erro desconhecido"));b.disabled=false}
+  closePaymentEdit();renderOrders();toast("Forma de pagamento alterada para "+method+".");
+ }catch(err){console.error(err);$("payment-edit-options").querySelectorAll("button").forEach(x=>x.disabled=false);toast("Não foi possível alterar o pagamento: "+(err.message||"erro desconhecido"))}
 });
 
 
