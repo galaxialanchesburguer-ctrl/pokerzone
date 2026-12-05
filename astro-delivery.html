@@ -775,7 +775,35 @@ $("pos-address-open").onclick=openDeliveryAddress;
 $("delivery-address-close").onclick=$("delivery-address-cancel").onclick=()=>{closeDeliveryAddress();if(!$("order-address").value.trim()){const pickup=document.querySelector('input[name="pos-fulfillment"][value="pickup"]');if(pickup)setPosFulfillment("pickup")}};
 $("delivery-address-modal").addEventListener("click",e=>{if(e.target.id==="delivery-address-modal")$("delivery-address-cancel").click()});
 $("delivery-address-save").onclick=()=>{const street=$("delivery-street").value.trim(),number=$("delivery-number").value.trim(),neighborhood=$("delivery-neighborhood").value==="__custom__"?$("delivery-neighborhood-custom").value.trim():$("delivery-neighborhood").value.trim(),city=$("delivery-city").value.trim(),state=$("delivery-state").value.trim();if(!street||!number||!neighborhood||!city||!state){toast("Preencha Rua, Número, Bairro, Cidade e Estado.");return}applyDeliveryNeighborhoodRate();const address=[street,number,neighborhood,city+" - "+state,$("delivery-complement").value.trim()?"Complemento: "+$("delivery-complement").value.trim():"",$("delivery-reference").value.trim()?"Referência: "+$("delivery-reference").value.trim():"",$("delivery-cep").value.trim()?"CEP: "+$("delivery-cep").value.trim():""].filter(Boolean).join(", ");$("order-address").value=address;$("pos-address-visible").textContent=street+", "+number+" · "+neighborhood;closeDeliveryAddress()};
-$("delivery-cep").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v});
+let deliveryCepLastLookup="";
+let deliveryCepLookupSequence=0;
+const brazilStates={"AC":"Acre","AL":"Alagoas","AP":"Amapá","AM":"Amazonas","BA":"Bahia","CE":"Ceará","DF":"Distrito Federal","ES":"Espírito Santo","GO":"Goiás","MA":"Maranhão","MT":"Mato Grosso","MS":"Mato Grosso do Sul","MG":"Minas Gerais","PA":"Pará","PB":"Paraíba","PR":"Paraná","PE":"Pernambuco","PI":"Piauí","RJ":"Rio de Janeiro","RN":"Rio Grande do Norte","RS":"Rio Grande do Sul","RO":"Rondônia","RR":"Roraima","SC":"Santa Catarina","SP":"São Paulo","SE":"Sergipe","TO":"Tocantins"};
+async function lookupDeliveryCep(){
+ const cep=$("delivery-cep").value.replace(/\D/g,"");
+ if(cep.length!==8||cep===deliveryCepLastLookup)return;
+ deliveryCepLastLookup=cep;
+ const seq=++deliveryCepLookupSequence;
+ try{
+  const response=await fetch("https://viacep.com.br/ws/"+cep+"/json/");
+  if(!response.ok)throw new Error("Não foi possível consultar o CEP.");
+  const data=await response.json();
+  if(seq!==deliveryCepLookupSequence)return;
+  if(data.erro){deliveryCepLastLookup="";toast("CEP não encontrado. Confira os números.");return}
+  $("delivery-street").value=data.logradouro||"";
+  $("delivery-city").value=data.localidade||"";
+  $("delivery-state").value=brazilStates[data.uf]||data.uf||"";
+  renderDeliveryNeighborhoodOptions(data.bairro||"");
+  if(!data.logradouro)$("delivery-street").focus();
+  else $("delivery-number").focus();
+  toast("Endereço preenchido pelo CEP. Confira o número e os dados.");
+ }catch(error){
+  if(seq!==deliveryCepLookupSequence)return;
+  deliveryCepLastLookup="";
+  toast(error.message||"Falha ao consultar o CEP. Preencha o endereço manualmente.");
+ }
+}
+$("delivery-cep").addEventListener("input",e=>{let v=e.target.value.replace(/\D/g,"").slice(0,8);if(v.length>5)v=v.slice(0,5)+"-"+v.slice(5);e.target.value=v;if(v.replace(/\D/g,"").length===8)lookupDeliveryCep();else deliveryCepLastLookup=""});
+$("delivery-cep").addEventListener("blur",lookupDeliveryCep);
 $("delivery-neighborhood").addEventListener("change",()=>{const custom=$("delivery-neighborhood").value==="__custom__";$("delivery-neighborhood-custom").hidden=!custom;if(custom)$("delivery-neighborhood-custom").focus();applyDeliveryNeighborhoodRate();});$("delivery-neighborhood-custom").addEventListener("input",applyDeliveryNeighborhoodRate);$("delivery-city").addEventListener("change",()=>{const selected=$("delivery-neighborhood").value;if(selected&&selected!=="__custom__")applyDeliveryNeighborhoodRate();else renderDeliveryNeighborhoodOptions(selected==="__custom__"?$("delivery-neighborhood-custom").value:"")});$("delivery-rates-refresh").onclick=renderDeliveryRates;
 $("pos-minimize").onclick=()=>$("order-modal").classList.toggle("minimized");
 document.addEventListener("keydown",e=>{if(!$("order-modal").classList.contains("open"))return;if(e.ctrlKey&&e.key.toLowerCase()==="b"){e.preventDefault();$("pos-product-search").focus()}if(e.ctrlKey&&e.key.toLowerCase()==="p"){e.preventDefault();if(!$("pos-pay-button").disabled)$("order-form").requestSubmit()}if(e.key==="Escape")$("order-modal").classList.remove("open")});
