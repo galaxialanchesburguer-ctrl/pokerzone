@@ -791,7 +791,10 @@ function renderOrderDetails(o){
  const items=Array.isArray(o.items)?o.items:[],isDelivery=String(o.fulfillment||"").toLowerCase()==="delivery"||(!o.fulfillment&&!!String(o.delivery_address||"").trim()&&!/retirada|consumo no local/i.test(String(o.notes||"")));
  const created=o.created_at?new Date(o.created_at):new Date(),updated=o.updated_at?new Date(o.updated_at):created;
  const time=created.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),dateTime=created.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
- const code=String(o.id||"").replace(/-/g,"").slice(0,9).toUpperCase(),fee=Number(o.delivery_fee||0);\n const discountNote=String(o.notes||"").match(/Desconto\\s+(?:R\\$\\s*)?([\\d.]+,\\d{2}|[\\d]+(?:[.,]\\d+)?)/i);\n const discount=Number(o.discount||0)|| (discountNote?Number(discountNote[1].replace(/\\./g,"").replace(",", "."))||0:0);\n const subtotal=Number(o.subtotal||0)+(discount>0&&!Number(o.discount||0)?discount:0);
+ const code=String(o.id||"").replace(/-/g,"").slice(0,9).toUpperCase(),fee=Number(o.delivery_fee||0);
+ const discountNote=String(o.notes||"").match(/Desconto\s+(?:R\$\s*)?([\d.]+,\d{2}|[\d]+(?:[.,]\d+)?)/i);
+ const discount=Number(o.discount||0)|| (discountNote?Number(discountNote[1].replace(/\./g,"").replace(",", "."))||0:0);
+ const subtotal=Number(o.subtotal||0)+(discount>0&&!Number(o.discount||0)?discount:0);
  const mapParts=String(o.delivery_address||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
  const mainAddress=mapParts.filter(x=>x&&!/^(?:(?:refer[eê]ncia|cep|complemento)\s*[:\-–]?\s*|(?:casa|apto\.?|apartamento|bloco|fundos|sobrado|condom[ií]nio)\b)/i.test(x)&&!/^\d{5}-?\d{3}$/.test(x)).join(", ");
  const extras=mapParts.filter(x=>/^(refer[eê]ncia|cep|complemento)\s*[:\-–]?/i.test(x)||/^\d{5}-?\d{3}$/.test(x));
