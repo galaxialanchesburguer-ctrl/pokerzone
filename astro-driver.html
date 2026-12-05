@@ -120,6 +120,7 @@ $("map-choice").addEventListener("click",()=>{const current=$("map-name").textCo
 $("map-name").textContent=localStorage.getItem("astro_driver_map")||"Google Maps";
 const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start.getTime()+86340000),local=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
 $("history-start").value=local(start);$("history-end").value=local(end);
+setInterval(()=>{if(driverSession)portal("refresh").then(render).catch(err=>console.warn("Atualização de entregas:",err.message))},20000);
 const savedPhone=sessionStorage.getItem("astro_driver_phone"),savedPin=sessionStorage.getItem("astro_driver_pin");
 if(savedPhone&&savedPin){$("driver-phone").value=savedPhone;$("driver-pin").value=savedPin;portal("refresh").then(()=>{$("login-screen").classList.add("screen-hidden");$("courier-app").classList.remove("screen-hidden");render()}).catch(()=>{sessionStorage.removeItem("astro_driver_phone");sessionStorage.removeItem("astro_driver_pin")})}
 </script>
