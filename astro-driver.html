@@ -64,7 +64,7 @@ function orderActionsMenuMarkup(){return `<div class="order-actions-menu" role="
 <button type="button" class="order-action-item" role="menuitem" data-order-action="details"><span>↗</span><span>Detalhes do pedido</span></button></div>`}
 function renderCard(a){
  const o=a.order||{},number=o.order_number||"—",phone=digits(o.customer_phone),address=o.delivery_address||"Endereço não informado";
- const mapAddress=String(address).split(/[,;\\n]+/).map(part=>part.trim()).filter(part=>part&&!/^(?:(?:refer[eê]ncia|cep|complemento)\s*[:\-–]?\s*|(?:casa|apto\.?|apartamento|bloco|fundos|sobrado|condom[ií]nio)\b)/i.test(part)&&!/^\\d{5}-?\\d{3}$/.test(part)).join(", ");
+ const mapAddress=String(address).split(/[,;\n]+/).map(part=>part.trim()).filter(part=>part&&!/^(?:(?:refer[eê]ncia|cep|complemento)\s*[:\-–]?\s*|(?:casa|apto\.?|apartamento|bloco|fundos|sobrado|condom[ií]nio)\b)/i.test(part)&&!/^\d{5}-?\d{3}$/.test(part)).join(", ");
  const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapAddress);
  const addressMarkup=mapAddress?'<a class="order-address" href="'+mapUrl+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir endereço no Google Maps">⌖ '+escapeHtml(address)+'</a>':'<div class="order-address">⌖ '+escapeHtml(address)+'</div>';
  const date=a.assigned_at?new Date(a.assigned_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
