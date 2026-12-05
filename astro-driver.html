@@ -26,7 +26,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 </style>
 </head>
 <body>
-<div id="login-screen" class="login-wrap"><form class="login-card" id="phone-login"><div class="login-logo">ASTRO</div><h1>Minhas entregas</h1><p>Entre com o telefone cadastrado pela Astro para abrir o app do entregador.</p><label>Telefone<input id="driver-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></label><button class="primary-btn" type="submit">ACESSAR</button><div class="test-note">MODO DE TESTE: neste momento o telefone é usado sozinho, sem senha ou código. Não utilize este acesso com dados reais de clientes.</div></form></div>
+<div id="login-screen" class="login-wrap"><form class="login-card" id="phone-login"><div class="login-logo">ASTRO</div><h1>Minhas entregas</h1><p>Entre com o telefone cadastrado pela Astro para abrir o app do entregador.</p><label>Telefone<input id="driver-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" required></label><label style="margin-top:12px">Código de acesso<input id="driver-pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="5" pattern="[0-9]{5}" placeholder="5 dígitos" required></label><button class="primary-btn" type="submit">ACESSAR</button><div class="test-note">Use o telefone cadastrado pela Astro e o código recebido do responsável.</div></form></div>
 <div id="courier-app" class="courier-app screen-hidden">
 <header class="courier-top-header"><div class="courier-brand"><div class="courier-logo">ASTRO</div><div class="courier-person"><strong id="driver-name">Entregador</strong><small>Astro Lanches / Galáxia Açaí</small></div></div><div class="courier-online"><span id="online-label">Offline</span><button class="switch" id="online-toggle" type="button" aria-label="Alternar status online"><i></i></button></div></header>
 <main class="courier-content">
@@ -40,27 +40,87 @@ button,input,select{font:inherit}button{cursor:pointer}
 </section></main>
 <nav class="courier-bottom-nav"><button type="button" class="active" data-tab="deliveries"><span class="nav-icon">▣</span>Entregas</button><button type="button" data-tab="history"><span class="nav-icon">◷</span>Histórico</button><button type="button" data-tab="settings"><span class="nav-icon">⚙</span>Configurações</button></nav></div>
 <script>
-const $=id=>document.getElementById(id);const digits=s=>String(s||"").replace(/\D/g,"");
+const $=id=>document.getElementById(id);
+const digits=s=>String(s||"").replace(/\D/g,"");
+const API="https://fwwkmpnwsyppctxgetkj.supabase.co/functions/v1/astro-driver-portal";
+let driverSession=null,deliveries=[];
+async function portal(action="login",assignmentId=""){
+  const phone=sessionStorage.getItem("astro_driver_phone")||"";
+  const pin=sessionStorage.getItem("astro_driver_pin")||"";
+  const response=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,phone,pin,assignment_id:assignmentId})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Não foi possível acessar suas entregas.");
+  if(result.driver)driverSession=result.driver;
+  if(result.deliveries)deliveries=result.deliveries;
+  return result;
+}
+function money(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function statusLabel(s){return ({assigned:"Aguardando saída",in_route:"Em rota",out_for_delivery:"Saiu para entrega",delivered:"Entregue",completed:"Concluída",cancelled:"Cancelada"})[s]||s||"Atribuída"}
 function orderActionsMenuMarkup(){return `<div class="order-actions-menu" role="menu" hidden>
-<button type="button" class="order-action-item" role="menuitem" data-order-action="confirm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 2.5 2.5L16.5 9"></path></svg><span>Confirmar entrega</span></button>
-<a class="order-action-item" role="menuitem" data-order-action="call" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.7L7.1 10.3a16 16 0 0 0 6 6l1.9-1.9a2 2 0 0 1 1.7-.6l3 .5a2 2 0 0 1 1.7 2.6Z"></path></svg><span>Ligar para o cliente</span></a>
-<a class="order-action-item" role="menuitem" data-order-action="whatsapp" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7a8.5 8.5 0 1 1 16.3-3.8Z"></path><path d="M8.8 8.2c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .6.5.9 1.3 1.6 2.2 2.1.2.1.4.1.6-.1l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.1.7-1.8.6-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.4-.2-.9.1-1.8.5-2.3Z"></path></svg><span>Chamar no WhatsApp</span></a>
-<button type="button" class="order-action-item" role="menuitem" data-order-action="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg><span>Copiar endereço</span></button>
-<button type="button" class="order-action-item" role="menuitem" data-order-action="details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7"></path><path d="M10 14 21 3"></path><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"></path></svg><span>Detalhes do pedido</span></button>
-</div>`}
-function attachOrderActionsMenu(card,order){const wrap=card.querySelector(".order-actions-wrap");if(!wrap||wrap.querySelector(".order-actions-menu"))return;wrap.insertAdjacentHTML("beforeend",orderActionsMenuMarkup());wrap.dataset.customerPhone=order.customer_phone||"";wrap.dataset.address=order.delivery_address||"";wrap.dataset.orderId=order.id||"";wrap.dataset.orderNumber=order.order_number||""}
-function showTab(tab){document.querySelectorAll(".courier-panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+tab));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab))}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-document.addEventListener("click",async e=>{const toggle=e.target.closest("[data-order-menu-toggle]");if(toggle){const wrap=toggle.closest(".order-actions-wrap");const menu=wrap?.querySelector(".order-actions-menu");if(!menu)return;document.querySelectorAll(".order-actions-menu").forEach(m=>{if(m!==menu)m.hidden=true});menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));return}const action=e.target.closest("[data-order-action]");if(action){const wrap=action.closest(".order-actions-wrap");const phone=digits(wrap?.dataset.customerPhone||"");const address=wrap?.dataset.address||"";const orderId=wrap?.dataset.orderId||"";if(action.dataset.orderAction==="call"){action.href=phone?"tel:"+phone:"#";if(!phone){e.preventDefault();alert("Este pedido não possui telefone do cliente.")}}else if(action.dataset.orderAction==="whatsapp"){action.href=phone?"https://wa.me/"+phone:"#";if(!phone){e.preventDefault();alert("Este pedido não possui telefone do cliente.")}}else if(action.dataset.orderAction==="copy"){try{await navigator.clipboard.writeText(address);alert("Endereço copiado.")}catch(_){prompt("Copie o endereço:",address)}}else if(action.dataset.orderAction==="confirm"){if(!confirm("Confirmar que esta entrega foi concluída?"))return;alert("A confirmação será ativada quando conectarmos os pedidos ao banco de dados.")}else if(action.dataset.orderAction==="details"){alert("Detalhes do pedido "+(wrap?.dataset.orderNumber||orderId)+" serão exibidos nesta tela quando a integração dos pedidos estiver ativa.")}if(!["call","whatsapp"].includes(action.dataset.orderAction))wrap.querySelector(".order-actions-menu").hidden=true;return}if(!e.target.closest(".order-actions-wrap"))document.querySelectorAll(".order-actions-menu").forEach(m=>m.hidden=true)});
-
-$("phone-login").addEventListener("submit",e=>{e.preventDefault();const phone=digits($("driver-phone").value);if(phone.length<10||phone.length>13){alert("Informe um telefone válido.");return}sessionStorage.setItem("astro_driver_test_phone",phone);$("login-screen").classList.add("screen-hidden");$("courier-app").classList.remove("screen-hidden");$("driver-name").textContent="Entregador · "+$("driver-phone").value.trim();});
+<button type="button" class="order-action-item" role="menuitem" data-order-action="confirm"><span>✓</span><span>Confirmar entrega</span></button>
+<a class="order-action-item" role="menuitem" data-order-action="call" href="#"><span>☎</span><span>Ligar para o cliente</span></a>
+<a class="order-action-item" role="menuitem" data-order-action="whatsapp" href="#" target="_blank" rel="noopener"><span>◉</span><span>Chamar no WhatsApp</span></a>
+<button type="button" class="order-action-item" role="menuitem" data-order-action="copy"><span>▢</span><span>Copiar endereço</span></button>
+<button type="button" class="order-action-item" role="menuitem" data-order-action="details"><span>↗</span><span>Detalhes do pedido</span></button></div>`}
+function renderCard(a){
+ const o=a.order||{},number=o.order_number||"—",phone=digits(o.customer_phone),address=o.delivery_address||"Endereço não informado";
+ const date=a.assigned_at?new Date(a.assigned_at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"";
+ const card=document.createElement("article");card.className="order-card";
+ card.innerHTML=`<div class="order-head"><div class="order-ident"><div class="order-number">#${number}</div><div><div class="order-customer">${escapeHtml(o.customer_name||"Cliente")}</div><div class="order-meta">Atribuído ${date}</div></div></div><div class="order-actions-wrap"><button class="order-menu" type="button" data-order-menu-toggle aria-expanded="false" aria-label="Ações do pedido">⋮</button>${orderActionsMenuMarkup()}</div></div><div class="order-address">⌖ ${escapeHtml(address)}</div><div class="order-sub">${escapeHtml(statusLabel(a.status))} · Total ${money(o.total)}</div><div class="order-foot"><div class="badges"><span class="badge route">${escapeHtml(statusLabel(a.status))}</span><span class="badge time">${escapeHtml(o.payment_method||"Pagamento")}</span></div></div>`;
+ const wrap=card.querySelector(".order-actions-wrap");wrap.dataset.customerPhone=phone;wrap.dataset.address=address;wrap.dataset.orderId=o.id||"";wrap.dataset.assignmentId=a.id;wrap.dataset.orderNumber=number;wrap.dataset.customer=o.customer_name||"Cliente";
+ return card;
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function render(){
+ $("driver-name").textContent=driverSession?.name||"Entregador";
+ const active=deliveries.filter(a=>!["delivered","completed","cancelled"].includes(a.status));
+ const done=deliveries.filter(a=>["delivered","completed"].includes(a.status));
+ const panel=$("panel-deliveries");panel.innerHTML="";
+ if(!active.length){panel.innerHTML='<div class="empty-state"><b>Nenhuma entrega atribuída</b>Quando a Astro atribuir um pedido ao seu cadastro, ele aparecerá aqui.</div>'}
+ else active.forEach(a=>panel.appendChild(renderCard(a)));
+ const history=$("panel-history"),empty=history.querySelector(".empty-state");
+ $("history-count").textContent=String(done.length);
+ $("history-fees").textContent=money(0);
+ if(empty)empty.remove();
+ let list=history.querySelector(".history-list");
+ if(!list){list=document.createElement("div");list.className="history-list";history.appendChild(list)}
+ list.innerHTML="";
+ if(!done.length)list.innerHTML='<div class="empty-state"><b>Nenhuma entrega finalizada</b>As entregas concluídas aparecerão aqui.</div>';
+ else done.forEach(a=>list.appendChild(renderCard(a)));
+}
+$("phone-login").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const phone=digits($("driver-phone").value),pin=digits($("driver-pin").value);
+ if(phone.length<10||phone.length>13||pin.length!==5){alert("Confira o telefone e o código de 5 dígitos.");return}
+ $("phone-login").querySelector("button").disabled=true;
+ try{sessionStorage.setItem("astro_driver_phone",phone);sessionStorage.setItem("astro_driver_pin",pin);await portal("login");$("login-screen").classList.add("screen-hidden");$("courier-app").classList.remove("screen-hidden");render()}
+ catch(err){sessionStorage.removeItem("astro_driver_phone");sessionStorage.removeItem("astro_driver_pin");alert(err.message)}
+ finally{$("phone-login").querySelector("button").disabled=false}
+});
+document.addEventListener("click",async e=>{
+ const toggle=e.target.closest("[data-order-menu-toggle]");
+ if(toggle){const wrap=toggle.closest(".order-actions-wrap"),menu=wrap?.querySelector(".order-actions-menu");if(!menu)return;document.querySelectorAll(".order-actions-menu").forEach(m=>{if(m!==menu)m.hidden=true});menu.hidden=!menu.hidden;toggle.setAttribute("aria-expanded",String(!menu.hidden));return}
+ const action=e.target.closest("[data-order-action]");
+ if(action){const wrap=action.closest(".order-actions-wrap"),phone=digits(wrap?.dataset.customerPhone),address=wrap?.dataset.address||"",assignmentId=wrap?.dataset.assignmentId;
+  if(action.dataset.orderAction==="call"){action.href=phone?"tel:"+phone:"#";if(!phone){e.preventDefault();alert("Este pedido não possui telefone do cliente.")}}
+  else if(action.dataset.orderAction==="whatsapp"){action.href=phone?"https://wa.me/"+phone:"#";if(!phone){e.preventDefault();alert("Este pedido não possui telefone do cliente.")}}
+  else if(action.dataset.orderAction==="copy"){try{await navigator.clipboard.writeText(address);alert("Endereço copiado.")}catch(_){prompt("Copie o endereço:",address)}}
+  else if(action.dataset.orderAction==="confirm"){if(!confirm("Confirmar que o pedido foi entregue?"))return;try{await portal("delivered",assignmentId);render();alert("Entrega confirmada.")}catch(err){alert(err.message)}}
+  else if(action.dataset.orderAction==="details"){alert("Pedido #"+wrap.dataset.orderNumber+"\nCliente: "+wrap.dataset.customer+"\nEndereço: "+address)}
+  if(!["call","whatsapp"].includes(action.dataset.orderAction))wrap.querySelector(".order-actions-menu").hidden=true;return
+ }
+ if(!e.target.closest(".order-actions-wrap"))document.querySelectorAll(".order-actions-menu").forEach(m=>m.hidden=true);
+});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".courier-panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+b.dataset.tab));document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b))}));
 $("online-toggle").addEventListener("click",()=>{const on=$("online-toggle").classList.toggle("on");$("online-label").textContent=on?"Online":"Offline";$("online-label").style.color=on?"#16a34a":"#6b7280"});
-$("logout").addEventListener("click",()=>{sessionStorage.removeItem("astro_driver_test_phone");$("courier-app").classList.add("screen-hidden");$("login-screen").classList.remove("screen-hidden");$("phone-login").reset();});
+$("logout").addEventListener("click",()=>{sessionStorage.removeItem("astro_driver_phone");sessionStorage.removeItem("astro_driver_pin");driverSession=null;deliveries=[];$("courier-app").classList.add("screen-hidden");$("login-screen").classList.remove("screen-hidden");$("phone-login").reset()});
 $("allow-notifications").addEventListener("click",async()=>{if(!("Notification"in window)){alert("Este navegador não oferece notificações.");return}const result=await Notification.requestPermission();$("allow-notifications").textContent=result==="granted"?"NOTIFICAÇÕES AUTORIZADAS":result==="denied"?"PERMISSÃO NEGADA":"PERMISSÃO NÃO CONCEDIDA"});
 $("allow-location").addEventListener("click",()=>{if(!navigator.geolocation){alert("Geolocalização indisponível neste navegador.");return}navigator.geolocation.getCurrentPosition(()=>{$("allow-location").textContent="GEOLOCALIZAÇÃO AUTORIZADA"},err=>alert("Não foi possível obter a localização: "+err.message))});
-$("map-choice").addEventListener("click",()=>{const current=$("map-name").textContent;const next=current==="Google Maps"?"Waze":"Google Maps";$("map-name").textContent=next;localStorage.setItem("astro_driver_map",next)});
+$("map-choice").addEventListener("click",()=>{const current=$("map-name").textContent,next=current==="Google Maps"?"Waze":"Google Maps";$("map-name").textContent=next;localStorage.setItem("astro_driver_map",next)});
 $("map-name").textContent=localStorage.getItem("astro_driver_map")||"Google Maps";
-const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start.getTime()+86340000);const local=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};$("history-start").value=local(start);$("history-end").value=local(end);
-const savedPhone=sessionStorage.getItem("astro_driver_test_phone");if(savedPhone){$("driver-phone").value=savedPhone;$("driver-name").textContent="Entregador · "+savedPhone;$("login-screen").classList.add("screen-hidden");$("courier-app").classList.remove("screen-hidden")}
+const now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),end=new Date(start.getTime()+86340000),local=d=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+$("history-start").value=local(start);$("history-end").value=local(end);
+const savedPhone=sessionStorage.getItem("astro_driver_phone"),savedPin=sessionStorage.getItem("astro_driver_pin");
+if(savedPhone&&savedPin){$("driver-phone").value=savedPhone;$("driver-pin").value=savedPin;portal("refresh").then(()=>{$("login-screen").classList.add("screen-hidden");$("courier-app").classList.remove("screen-hidden");render()}).catch(()=>{sessionStorage.removeItem("astro_driver_phone");sessionStorage.removeItem("astro_driver_pin")})}
 </script>
 </body></html>
