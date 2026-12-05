@@ -202,6 +202,25 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 #page-products .complement-card{cursor:pointer;transition:transform .15s,border-color .15s}#page-products .complement-card:hover{border-color:#c4a4ec;transform:translateY(-1px)}
 @media(max-width:760px){.complement-editor-box{max-height:96vh}.complement-editor-body{grid-template-columns:1fr;overflow:auto}.complement-editor-main{overflow:visible}.complement-linked-sidebar{border-left:0;border-top:1px solid #e5e7eb}.complement-form-grid{grid-template-columns:1fr}.selection-mode-grid{grid-template-columns:1fr}.complement-editor-head{padding:0 16px}.complement-editor-main .complement-form-body{padding:18px 16px}.complement-editor-footer{padding:11px 16px}.complement-option-row{grid-template-columns:18px minmax(0,1fr) 95px 26px;gap:5px}}
 
+/* Pesquisa e seleção de clientes no PDV */
+.customer-search-wrap{position:relative;width:100%;z-index:30}
+.customer-dropdown{position:absolute;top:calc(100% + 5px);left:0;width:100%;max-height:300px;overflow-y:auto;background:#fff;border:1px solid #e5e7eb;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.08);z-index:10020;color:#4b5563}
+.customer-dropdown[hidden]{display:none}
+.customer-new-option{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f5f6f8;border:0;border-bottom:1px solid #e5e7eb;width:100%;text-align:left;cursor:pointer}
+.customer-new-icon{width:20px;height:20px;flex:0 0 20px;color:#16a34a;font-size:20px;display:grid;place-items:center}
+.customer-option-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.customer-new-title{font-size:13.5px;font-weight:650;color:#16a34a}
+.customer-new-term{font-size:12.5px;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:11px 14px;background:#fff;border:0;border-bottom:1px solid #f1f5f9;text-align:left;cursor:pointer;color:#4b5563;transition:background-color .15s}
+.customer-option:hover,.customer-new-option:hover{background:#f9fafb}
+.customer-option-main{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.customer-option-icon{width:18px;height:18px;flex:0 0 18px;color:#9ca3af;font-size:16px}
+.customer-option-copy{min-width:0;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.customer-option-name{font:500 13.5px/1.3 Inter,Arial,sans-serif;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer-option-phone{font-size:12px;color:#9ca3af}
+.customer-order-count{flex-shrink:0;border:1px solid #d1d5db;border-radius:999px;padding:4px 12px;background:#fff;color:#6b7280;font-size:12px;font-weight:400;white-space:nowrap}
+.customer-dropdown-empty{padding:12px 14px;color:#9ca3af;font-size:12px}
+
 /* PDV Novo pedido - integrado sobre a versão atual do painel */
 .modal.pos-modal{padding:0;align-items:stretch;justify-content:stretch;overflow:hidden;background:#f5f6f8;color:#374151}
 .modal.pos-modal.open{display:flex}
@@ -348,7 +367,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 <main class="products-main"><div class="pos-searchbar"><span>⌕</span><input id="pos-product-search" placeholder="Encontre produtos por nome ou código PDV (Ctrl + b)" autocomplete="off"></div><div id="pos-products-grid" class="products-grid"></div></main>
 <aside class="cart-drawer"><header class="cart-header"><strong>Novo pedido</strong><div><button type="button" id="pos-minimize" aria-label="Minimizar">—</button><button type="button" data-close="order-modal" aria-label="Fechar">×</button></div></header>
 <form id="order-form" class="pos-cart-form"><div class="cart-fields">
-<label class="pos-input-wrap"><span>♙</span><input id="order-customer" placeholder="Pesquisar cliente..." autocomplete="off" required></label>
+<div class="customer-search-wrap"><label class="pos-input-wrap"><span>♙</span><input id="order-customer" placeholder="Pesquisar cliente..." autocomplete="off" required></label><div id="customer-dropdown" class="customer-dropdown" hidden></div></div>
 <input id="order-phone" type="hidden"><input id="order-address" type="hidden">
 <button type="button" class="pos-select-row" id="pos-fulfillment"><span>♧</span><span id="pos-fulfillment-label">Retirada</span><span>⌄</span></button>
 <div id="pos-address-wrap" hidden><input id="pos-address-visible" class="pos-basic-input" placeholder="Endereço de entrega"></div>
@@ -401,7 +420,43 @@ $("complement-form").onsubmit=async e=>{e.preventDefault();const id=$("complemen
 function updateProductDiscountBadge(){const price=Number($("product-price").value),promo=Number($("product-promotional-price").value),badge=$("product-discount-badge");if($("product-promotional").checked&&price>0&&promo>0&&promo<price){badge.textContent="-"+Math.round((1-promo/price)*100)+"%";badge.hidden=false}else{badge.hidden=true}}
 $("product-price").addEventListener("input",updateProductDiscountBadge);$("product-promotional-price").addEventListener("input",updateProductDiscountBadge);$("product-promotional").addEventListener("change",updateProductDiscountBadge);
 let posCart=[],posCategory="all",posFulfillment="pickup";
-function openOrder(){if(!products.some(p=>p.is_available)){toast("Cadastre um produto disponível antes.");showPage("products");return}$("order-form").reset();$("order-quantity").value=1;$("order-fee").value=0;$("order-address").value="";$("pos-address-visible").value="";$("pos-address-wrap").hidden=true;posFulfillment="pickup";$("pos-fulfillment-label").textContent="Retirada";posCart=[];posCategory="all";$("pos-product-search").value="";renderPosCategories();renderPosProducts();renderPosCart();$("order-modal").classList.remove("minimized");$("order-modal").classList.add("open");$("order-customer").focus()}
+function getKnownCustomers(){
+ const map=new Map();
+ (orders||[]).forEach(o=>{
+  const name=String(o.customer_name||"").trim();if(!name)return;
+  const key=name.toLocaleLowerCase("pt-BR");
+  if(!map.has(key))map.set(key,{name,phone:String(o.customer_phone||"").trim(),address:String(o.delivery_address||"").trim(),count:0,createdAt:o.created_at||""});
+  const item=map.get(key);item.count++;
+  if(!item.phone&&o.customer_phone)item.phone=String(o.customer_phone).trim();
+  if(!item.address&&o.delivery_address)item.address=String(o.delivery_address).trim();
+ });
+ return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+}
+function renderCustomerDropdown(){
+ const input=$("order-customer"),dropdown=$("customer-dropdown");if(!input||!dropdown)return;
+ const term=input.value.trim(),query=term.toLocaleLowerCase("pt-BR");
+ if(!document.activeElement.isSameNode(input)){dropdown.hidden=true;return}
+ if(!term){dropdown.hidden=true;dropdown.innerHTML="";return}
+ const matches=getKnownCustomers().filter(c=>c.name.toLocaleLowerCase("pt-BR").includes(query)||(c.phone&&c.phone.includes(term))).slice(0,8);
+ const newRow='<button type="button" class="customer-new-option" data-customer-new><span class="customer-new-icon">＋</span><span class="customer-option-copy"><span class="customer-new-title">Novo cliente</span><span class="customer-new-term">'+safe(term)+'</span></span></button>';
+ const rows=matches.map((c,i)=>'<button type="button" class="customer-option" data-customer-index="'+i+'"><span class="customer-option-main"><span class="customer-option-icon">♙</span><span class="customer-option-copy"><span class="customer-option-name">'+safe(c.name)+'</span>'+(c.phone?'<span class="customer-option-phone">'+safe(c.phone)+'</span>':'')+'</span></span><span class="customer-order-count">'+c.count+' '+(c.count===1?'pedido':'pedidos')+'</span></button>').join("");
+ dropdown.innerHTML=newRow+(rows||(!matches.length?'<div class="customer-dropdown-empty">Nenhum cliente encontrado no histórico.</div>':""));
+ dropdown.hidden=false;
+ dropdown.querySelectorAll("[data-customer-index]").forEach((button,index)=>button.addEventListener("click",()=>{
+  const customer=matches[index];input.value=customer.name;$("order-phone").value=customer.phone||"";
+  if(customer.address){$("order-address").value=customer.address;$("pos-address-visible").value=customer.address}
+  dropdown.hidden=true;
+ }));
+ dropdown.querySelector("[data-customer-new]")?.addEventListener("click",()=>{
+  $("order-phone").value="";$("order-address").value="";$("pos-address-visible").value="";dropdown.hidden=true;input.focus();
+ });
+}
+$("order-customer").addEventListener("input",()=>{ $("order-phone").value="";renderCustomerDropdown() });
+$("order-customer").addEventListener("focus",renderCustomerDropdown);
+$("customer-dropdown").addEventListener("mousedown",e=>e.preventDefault());
+document.addEventListener("click",e=>{if(!e.target.closest(".customer-search-wrap"))$("customer-dropdown")?.setAttribute("hidden","")});
+
+function openOrder(){if(!products.some(p=>p.is_available)){toast("Cadastre um produto disponível antes.");showPage("products");return}$("order-form").reset();$("customer-dropdown").hidden=true;$("order-phone").value="";$("order-quantity").value=1;$("order-fee").value=0;$("order-address").value="";$("pos-address-visible").value="";$("pos-address-wrap").hidden=true;posFulfillment="pickup";$("pos-fulfillment-label").textContent="Retirada";posCart=[];posCategory="all";$("pos-product-search").value="";renderPosCategories();renderPosProducts();renderPosCart();$("order-modal").classList.remove("minimized");$("order-modal").classList.add("open");$("order-customer").focus()}
 function renderPosCategories(){const active=categories.filter(c=>c.is_active!==false);$("pos-categories").innerHTML='<button type="button" class="pos-category-item '+(posCategory==="all"?"active":"")+'" data-pos-category="all">TODOS OS PRODUTOS</button>'+active.map(c=>'<button type="button" class="pos-category-item '+(posCategory===c.id?"active":"")+'" data-pos-category="'+c.id+'">'+safe(c.name)+'</button>').join("")}
 function renderPosProducts(){const q=$("pos-product-search").value.trim().toLowerCase();const list=products.filter(p=>p.is_available&&(posCategory==="all"||p.category_id===posCategory)&&(!q||p.name.toLowerCase().includes(q))).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));$("pos-products-grid").innerHTML=list.length?list.map(p=>'<button type="button" class="pos-product-card" data-pos-product="'+p.id+'">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="">':'<span class="pos-product-placeholder">🍔</span>')+'<span class="pos-product-copy"><span class="pos-product-name">'+safe(p.name)+'</span><span class="pos-product-price">'+money(p.price)+'</span></span></button>').join(""):'<div class="pos-no-products">Nenhum produto encontrado nesta categoria.</div>'}
 function addPosProduct(id){const p=products.find(x=>x.id===id&&x.is_available);if(!p)return;const existing=posCart.find(x=>x.product_id===id);if(existing)existing.quantity++;else posCart.push({product_id:p.id,product_name:p.name,unit_price:Number(p.price),quantity:1,options:[]});renderPosCart()}
