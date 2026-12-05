@@ -222,6 +222,43 @@
   .product-modal .product-footer{flex:0 0 auto}
 }
 
+
+/* Modal mais alto; mantém produto e grupo visíveis durante a rolagem */
+.product-modal .product-sheet{
+  height:min(820px,94vh);
+  max-height:94vh;
+}
+.product-modal #modal-name{
+  position:sticky;
+  top:0;
+  z-index:5;
+  padding:9px 0 8px;
+  margin:0 0 7px;
+  background:#fff;
+  border-bottom:1px solid #f0f1f2;
+}
+.product-modal .choice-group-head{
+  position:sticky;
+  top:56px;
+  z-index:4;
+  background:#f9fafb;
+  box-shadow:0 2px 4px #00000008;
+}
+@media(max-width:760px){
+  .product-modal .product-sheet{
+    height:97dvh;
+    max-height:97dvh;
+  }
+  .product-modal #modal-name{
+    top:0;
+    padding:8px 0;
+    font-size:19px;
+  }
+  .product-modal .choice-group-head{
+    top:52px;
+  }
+}
+
 </style></head><body>
 <nav class="topnav"><div class="topnav-inner"><a class="nav-brand" href="#inicio">ASTRO LANCHES</a><div class="nav-links"><a class="active" href="#inicio">Início</a><a href="#catalog-start">Cardápio</a><button type="button" id="nav-orders">Pedidos</button></div></div></nav>
 <div class="wrap"><section class="store-cover" id="inicio"><img class="cover-photo" src="https://images.pexels.com/photos/19247571/pexels-photo-19247571.jpeg?cs=srgb&dl=pexels-jonathanborba-19247571.jpg&fm=jpg" alt="Hambúrguer artesanal Astro"><div class="store-logo">ASTRO</div></section>
