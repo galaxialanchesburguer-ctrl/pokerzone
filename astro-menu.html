@@ -114,6 +114,24 @@
 .photo{height:auto!important;aspect-ratio:1/1;width:100%;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:contain!important;transform:none!important}
 .product:hover .photo img{transform:none!important}
+
+/* Cartões do catálogo */
+.grid{align-items:stretch;gap:16px}
+.product{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:#fff;border:1px solid #f1f5f9;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .18s ease,box-shadow .18s ease}
+.product:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(0,0,0,.09)}
+.photo{width:100%;height:auto!important;aspect-ratio:4/3;overflow:hidden;display:grid;place-items:center;background:#f8fafc;color:#aaa}
+.photo img{width:100%;height:100%;object-fit:contain!important;display:block;transform:none!important}
+.product:hover .photo img{transform:none!important}
+.info{padding:14px 16px;gap:8px}
+.info h3{font-size:16px;font-weight:700;color:#1f2937;line-height:1.3;margin:0}
+.desc{font-size:13.5px;line-height:1.45;color:#6b7280;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0;flex:1}
+.foot{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:6px;padding:8px 0 0;border-top:0}
+.price{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#1f2937;white-space:normal}
+.price del{font-size:13px;font-weight:500;color:#6b7280}
+.promo-current{font-size:15px;font-weight:700;color:#16a34a}
+.promo-percent{display:inline-flex;align-items:center;border-radius:6px;padding:2px 7px;background:#dcfce7;color:#16a34a;font-size:12px;font-style:normal;font-weight:700}
+@media(max-width:760px){.grid{gap:10px}.photo{aspect-ratio:4/3}.info{padding:11px 12px;gap:7px}.info h3{font-size:14px}.desc{font-size:12px;line-height:1.4;-webkit-line-clamp:3}.price,.promo-current{font-size:14px}.price del{font-size:12px}.promo-percent{font-size:11px;padding:2px 6px}}
+@media(max-width:390px){.product{display:flex;grid-template-columns:none}.photo{height:auto;min-height:0;aspect-ratio:4/3}}
 </style></head><body>
 <nav class="topnav"><div class="topnav-inner"><a class="nav-brand" href="#inicio">ASTRO LANCHES</a><div class="nav-links"><a class="active" href="#inicio">Início</a><a href="#catalog-start">Cardápio</a><button type="button" id="nav-orders">Pedidos</button></div></div></nav>
 <div class="wrap"><section class="store-cover" id="inicio"><img class="cover-photo" src="https://images.pexels.com/photos/19247571/pexels-photo-19247571.jpeg?cs=srgb&dl=pexels-jonathanborba-19247571.jpg&fm=jpg" alt="Hambúrguer artesanal Astro"><div class="store-logo">ASTRO</div></section>
