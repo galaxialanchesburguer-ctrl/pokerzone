@@ -561,7 +561,7 @@ let db;
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const statuses={received:"Em preparo",confirmed:"Em preparo",preparing:"Em preparo",ready:"Pronto",out_for_delivery:"Saiu para entrega",delivered:"Entregue",cancelled:"Cancelado"};
+const statuses={received:"Em preparo",confirmed:"Em preparo",preparing:"Em preparo",ready:"Pronto",out_for_delivery:"Saiu para entrega",delivered:"Concluído",cancelled:"Cancelado"};
 let tenant=null,categories=[],products=[],orders=[],drivers=[],assignments=[],cashClosings=[],channel=null,optionIdentitySnapshot=[],currentUser=null,complementGroups=[],productComplementLinks=[];
 function showCatalogTab(tab){document.querySelectorAll("[data-catalog-tab]").forEach(b=>b.classList.toggle("active",b.dataset.catalogTab===tab));$("product-search").hidden=tab!=="products";$("new-product").hidden=tab!=="products";$("complement-search").hidden=tab!=="complements";$("new-complement-group").hidden=tab!=="complements";$("category-filter").hidden=true;document.querySelector("#page-products .menu-editor-body").hidden=tab!=="products";$("complements-view").hidden=tab!=="complements";$("catalog-options-view").hidden=tab!=="options";if(tab==="complements")renderComplementGroups()}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
