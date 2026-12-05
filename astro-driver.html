@@ -155,7 +155,7 @@ document.addEventListener("click",async e=>{
   else if(action.dataset.orderAction==="whatsapp"){action.href=phone?"https://wa.me/"+phone:"#";if(!phone){e.preventDefault();alert("Este pedido não possui telefone do cliente.")}}
   else if(action.dataset.orderAction==="copy"){try{await navigator.clipboard.writeText(address);alert("Endereço copiado.")}catch(_){prompt("Copie o endereço:",address)}}
   else if(action.dataset.orderAction==="confirm"){if(!confirm("Confirmar que o pedido foi entregue?"))return;try{await portal("delivered",assignmentId);render();alert("Entrega confirmada.")}catch(err){alert(err.message)}}
-  else if(action.dataset.orderAction==="details"){alert("Pedido #"+wrap.dataset.orderNumber+"\nCliente: "+wrap.dataset.customer+"\nEndereço: "+address)}
+  else if(action.dataset.orderAction==="details"){const order=deliveries.find(x=>x.id===assignmentId)?.order||{};const paid=order.payment_paid===true?"PAGO":"NÃO PAGO";const payment=order.payment_method||"Não informado";const received=Number(order.amount_received||0),change=Number(order.change_amount||0);const cashExtra=payment.toLowerCase()==="dinheiro"&&received>0?"\nRecebido: "+money(received)+"\nTroco: "+money(change):"";alert("Pedido #"+wrap.dataset.orderNumber+"\nCliente: "+wrap.dataset.customer+"\nEndereço: "+address+"\n\nForma de pagamento: "+payment+"\nStatus do pagamento: "+paid+"\nTotal: "+money(order.total)+cashExtra)}
   if(!["call","whatsapp"].includes(action.dataset.orderAction))wrap.querySelector(".order-actions-menu").hidden=true;return
  }
  if(!e.target.closest(".order-actions-wrap"))document.querySelectorAll(".order-actions-menu").forEach(m=>m.hidden=true);
