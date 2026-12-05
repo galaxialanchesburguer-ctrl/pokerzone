@@ -368,6 +368,19 @@
   .product-modal .product-content-scroll{min-height:0;flex:1 1 auto}
   .product-modal .product-footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
 }
+
+/* Seletor de quantidade por adicional */
+.product-modal .choice-option-action{width:auto;min-width:36px;flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;background:transparent!important}
+.product-modal .choice-option-action input[hidden],
+.product-modal .choice-option-action [hidden]{display:none!important}
+.product-modal .option-stepper-add,
+.product-modal .option-stepper button{
+  width:34px;height:34px;border:0;border-radius:50%;background:#c92a16;color:#fff;
+  display:grid;place-items:center;font-size:22px;line-height:1;cursor:pointer;padding:0;
+}
+.product-modal .option-stepper{display:flex;align-items:center;gap:10px}
+.product-modal .option-stepper b{min-width:12px;text-align:center;font-size:14px;color:#374151;font-weight:650}
+.product-modal .option-stepper button:first-child{background:#f1f2f4;color:#555}
 </style></head><body>
 <nav class="topnav"><div class="topnav-inner"><a class="nav-brand" href="#inicio">ASTRO LANCHES</a><div class="nav-links"><a class="active" href="#inicio">Início</a><a href="#catalog-start">Cardápio</a><button type="button" id="nav-orders">Pedidos</button></div></div></nav>
 <div class="wrap"><section class="store-cover" id="inicio"><img class="cover-photo" src="https://images.pexels.com/photos/19247571/pexels-photo-19247571.jpeg?cs=srgb&dl=pexels-jonathanborba-19247571.jpg&fm=jpg" alt="Hambúrguer artesanal Astro"><div class="store-logo">ASTRO</div></section>
