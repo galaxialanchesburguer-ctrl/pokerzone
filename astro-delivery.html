@@ -1030,7 +1030,7 @@ async function openOrderPreview(orderId){
  const internalCode=String(o.id||"").replace(/-/g,"").slice(0,9).toUpperCase();
  const paymentEntries=Array.isArray(o.payment_entries)?o.payment_entries:[];
  const paymentMethodText=[o.payment_method,...paymentEntries.map(x=>x.method)].filter(Boolean).join(" ");
- const hasAutoPix=/pix\\s*auto/i.test(paymentMethodText);
+ const hasAutoPix=/pix\s*auto/i.test(paymentMethodText);
  const registeredAmount=paymentEntries.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)||0),0);
  const paymentConfirmed=o.payment_paid===true||(Number(o.total||0)>0&&registeredAmount>=Number(o.total||0)-0.009);
  const onlinePaid=hasAutoPix&&paymentConfirmed;
