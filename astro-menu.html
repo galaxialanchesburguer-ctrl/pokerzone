@@ -420,6 +420,35 @@
 @media(max-width:600px){.address-flow{padding:0;align-items:flex-end}.address-dialog{width:100%;max-height:92dvh;border-radius:12px 12px 0 0}.address-form-actions{padding-bottom:max(12px,env(safe-area-inset-bottom))}}
 
 @media(max-width:600px){.address-flow{padding:0;align-items:flex-end}.address-dialog{width:100%;max-height:92dvh;border-radius:12px 12px 0 0}}
+
+/* Campo de observação do produto: tamanho confortável em desktop e celular */
+.product-modal .product-content-scroll .product-observation{
+  display:grid!important;
+  width:auto!important;
+  margin:16px 18px 20px!important;
+  gap:8px!important;
+}
+.product-modal .product-content-scroll #modal-observation{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  height:120px!important;
+  min-height:120px!important;
+  max-height:180px!important;
+  padding:12px 14px!important;
+  border:1px solid #d1d5db!important;
+  border-radius:7px!important;
+  background:#fff!important;
+  color:#374151!important;
+  font:14px/1.5 Inter,Arial,sans-serif!important;
+  resize:vertical!important;
+}
+.product-modal .product-content-scroll #modal-observation:focus{
+  border-color:#8b3dff!important;
+  outline:none!important;
+  box-shadow:0 0 0 2px #8b3dff18!important;
+}
 </style></head><body>
 <nav class="topnav"><div class="topnav-inner"><a class="nav-brand" href="#inicio">ASTRO LANCHES</a><div class="nav-links"><a class="active" href="#inicio">Início</a><a href="#catalog-start">Cardápio</a><button type="button" id="nav-orders">Pedidos</button></div></div></nav>
 <div class="wrap"><section class="store-cover" id="inicio"><img class="cover-photo" src="https://images.pexels.com/photos/19247571/pexels-photo-19247571.jpeg?cs=srgb&dl=pexels-jonathanborba-19247571.jpg&fm=jpg" alt="Hambúrguer artesanal Astro"><div class="store-logo">ASTRO</div></section>
