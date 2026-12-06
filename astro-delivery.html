@@ -1004,7 +1004,7 @@ function perfDate(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"
 function perfStart(){return $("perf-start").value?new Date($("perf-start").value+"T00:00:00"):null}
 function perfEnd(){return $("perf-end").value?new Date($("perf-end").value+"T23:59:59.999"):null}
 function perfDelivery(o){return String(o.fulfillment||"").toLowerCase()==="delivery"||(!o.fulfillment&&!!String(o.delivery_address||"").trim()&&!/retirada|consumo no local/i.test(String(o.notes||"")))}
-function perfNeighborhood(o){const parts=String(o.delivery_address||"").split(/[,;\\n]+/).map(x=>x.trim()).filter(Boolean);const b=parts.find(x=>/^bairro\\s*:/i.test(x));return b?b.replace(/^bairro\\s*:\\s*/i,""):parts.find(x=>/bairro|jardim|centro|vila|loteamento|santa|são|sao|cristo|elizabete/i.test(x)&&!/[0-9]/.test(x))||"Não identificado"}
+function perfNeighborhood(o){const parts=String(o.delivery_address||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);const b=parts.find(x=>/^bairro\s*:/i.test(x));return b?b.replace(/^bairro\s*:\s*/i,""):parts.find(x=>/bairro|jardim|centro|vila|loteamento|santa|são|sao|cristo|elizabete/i.test(x)&&!/[0-9]/.test(x))||"Não identificado"}
 function perfRevenue(o){return Math.max(0,Number(o.total||0))}
 function perfOrders(){const s=perfStart(),e=perfEnd();return orders.filter(o=>o.status!=="cancelled"&&(!s||new Date(o.created_at)>=s)&&(!e||new Date(o.created_at)<=e))}
 function perfPeriod(v){const now=new Date(),s=new Date(now);if(v==="yesterday")s.setDate(s.getDate()-1);else if(v==="7")s.setDate(s.getDate()-6);else if(v==="30")s.setDate(s.getDate()-29);else if(v==="custom")return;$("perf-start").value=perfDate(s);$("perf-end").value=perfDate(v==="today"||v==="yesterday"?s:now);renderPerformance()}
