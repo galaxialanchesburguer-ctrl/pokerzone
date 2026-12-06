@@ -904,7 +904,7 @@ function openPosProductDetail(product,cartIndex=null){
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");
  }catch(error){console.error("Erro ao abrir detalhes do produto:",error);toast("Não foi possível abrir os detalhes deste produto. Verifique o console para mais informações.");}
 }
-function updatePosProductDetail(){const qty=Math.max(1,detailQuantity||1),optionsTotal=getDetailSelectedOptions().reduce((n,o)=>n+o.price,0);$("product-detail-quantity").textContent=qty;$("product-detail-footer-quantity").textContent=qty;$("product-detail-total").textContent=money((detailBasePrice+optionsTotal)*qty)}
+function updatePosProductDetail(){const qty=Math.max(1,Number(detailQuantity)||1),optionsTotal=getDetailSelectedOptions().reduce((n,o)=>n+o.price,0);detailQuantity=qty;const quantityLabel=$("product-detail-quantity"),footerQuantity=$("product-detail-footer-quantity"),totalLabel=$("product-detail-total");if(quantityLabel)quantityLabel.textContent=qty;if(footerQuantity)footerQuantity.textContent=qty;if(totalLabel)totalLabel.textContent=money((detailBasePrice+optionsTotal)*qty)}
 function closePosProductDetail(){$("product-detail-modal").classList.remove("open");detailProduct=null;editingPosCartIndex=null;detailGroups=[];detailSelections={}}
 $("product-detail-close").onclick=closePosProductDetail;$("product-detail-modal").addEventListener("click",e=>{if(e.target===$("product-detail-modal"))closePosProductDetail()});
 ["product-detail-footer-minus"].forEach(id=>{const el=$(id);if(el)el.onclick=()=>{detailQuantity=Math.max(1,detailQuantity-1);updatePosProductDetail()}});
