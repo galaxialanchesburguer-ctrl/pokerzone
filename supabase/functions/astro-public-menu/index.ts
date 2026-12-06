@@ -129,5 +129,44 @@ Deno.serve(async (req: Request) => {
     await db.from("astro_orders").delete().eq("id", order.id).eq("tenant_id", tenant.id);
     return reply({ error: "Não foi possível concluir os itens do pedido. Tente novamente." }, 500);
   }
+
+  // Todo pedido feito pelo site também cadastra ou atualiza o cliente da loja.
+  const phoneDigits = phone.replace(/\\D/g, "");
+  if (phoneDigits.length >= 8) {
+    const { data: customerRows, error: customerLookupError } = await db.from("astro_customers")
+      .select("id,phone").eq("tenant_id", tenant.id);
+    if (customerLookupError) {
+      await db.from("astro_orders").delete().eq("id", order.id).eq("tenant_id", tenant.id);
+      return reply({ error: "Não foi possível salvar o cadastro do cliente. Tente novamente." }, 500);
+    }
+    const existingCustomer = (customerRows || []).find((row: any) =>
+      String(row.phone || "").replace(/\\D/g, "") === phoneDigits
+    );
+    const customerData: any = { name: customer, phone: phoneDigits };
+    if (fulfillment === "delivery" && address) customerData.address = address;
+    let customerId = existingCustomer?.id || null;
+    if (customerId) {
+      const { error: customerUpdateError } = await db.from("astro_customers")
+        .update(customerData).eq("id", customerId).eq("tenant_id", tenant.id);
+      if (customerUpdateError) {
+        await db.from("astro_orders").delete().eq("id", order.id).eq("tenant_id", tenant.id);
+        return reply({ error: "Não foi possível atualizar o cadastro do cliente. Tente novamente." }, 500);
+      }
+    } else {
+      const { data: newCustomer, error: customerInsertError } = await db.from("astro_customers")
+        .insert({ ...customerData, tenant_id: tenant.id }).select("id").single();
+      if (customerInsertError || !newCustomer) {
+        await db.from("astro_orders").delete().eq("id", order.id).eq("tenant_id", tenant.id);
+        return reply({ error: "Não foi possível cadastrar o cliente. Tente novamente." }, 500);
+      }
+      customerId = newCustomer.id;
+    }
+    const { error: linkError } = await db.from("astro_orders")
+      .update({ customer_id: customerId }).eq("id", order.id).eq("tenant_id", tenant.id);
+    if (linkError) {
+      await db.from("astro_orders").delete().eq("id", order.id).eq("tenant_id", tenant.id);
+      return reply({ error: "Não foi possível vincular o cliente ao pedido. Tente novamente." }, 500);
+    }
+  }
   return reply({ ok: true, order_number: order.order_number, total: order.total }, 201);
 });
