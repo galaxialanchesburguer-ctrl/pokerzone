@@ -1011,8 +1011,13 @@ document.addEventListener("keydown",e=>{if(!e.ctrlKey||!$("payment-modal").class
 
 
 async function openOrderPreview(orderId){
- const o=orders.find(x=>x.id===orderId);
+ let o=orders.find(x=>x.id===orderId);
  if(!o){toast("Pedido não encontrado.");return}
+ try{
+  const {data,error}=await db.from("astro_orders").select("*").eq("id",orderId).eq("tenant_id",tenant.id).maybeSingle();
+  if(error)throw error;
+  if(data){o={...o,...data};orders=orders.map(x=>x.id===orderId?{...x,...data}:x)}
+ }catch(error){console.error("Falha ao atualizar dados do pagamento da comanda:",error)}
  let items=Array.isArray(o.items)?o.items:[];
  try{
   const {data,error}=await db.from("astro_order_items").select("id,product_name,quantity,total_price,options,observation").eq("order_id",o.id);
@@ -1023,8 +1028,13 @@ async function openOrderPreview(orderId){
  const customerOrders=orders.filter(x=>(x.customer_phone&&x.customer_phone===o.customer_phone)||(!o.customer_phone&&x.customer_name&&x.customer_name.toLowerCase()===(o.customer_name||"").toLowerCase())).length;
  const addressText=String(o.delivery_address||"").replace(/\\s*[,;]\\s*/g,", ").replace(/\\s+/g," ").trim();
  const internalCode=String(o.id||"").replace(/-/g,"").slice(0,9).toUpperCase();
- const onlinePaid=o.payment_paid===true&&/pix\\s*auto/i.test(String(o.payment_method||""));
- const paymentLines=Array.isArray(o.payment_entries)&&o.payment_entries.length?o.payment_entries.map(x=>'<div>'+safe(x.method)+' · '+money(x.amount)+'</div>').join(""):safe(o.payment_method||"Não informado");
+ const paymentEntries=Array.isArray(o.payment_entries)?o.payment_entries:[];
+ const paymentMethodText=[o.payment_method,...paymentEntries.map(x=>x.method)].filter(Boolean).join(" ");
+ const hasAutoPix=/pix\\s*auto/i.test(paymentMethodText);
+ const registeredAmount=paymentEntries.reduce((sum,x)=>sum+Math.max(0,Number(x.amount)||0),0);
+ const paymentConfirmed=o.payment_paid===true||(Number(o.total||0)>0&&registeredAmount>=Number(o.total||0)-0.009);
+ const onlinePaid=hasAutoPix&&paymentConfirmed;
+ const paymentLines=paymentEntries.length?paymentEntries.map(x=>'<div>'+safe(x.method)+' · '+money(x.amount)+'</div>').join(""):safe(o.payment_method||"Não informado");
  $("order-receipt-content").innerHTML='<div class="receipt-logo">ASTRO</div><div class="receipt-title">Pedido Nº '+safe(o.order_number)+'</div><div class="receipt-center">'+created+'</div><div class="receipt-center">Cód. interno: #'+safe(internalCode)+'</div><hr class="receipt-line"><div>Cliente: <b>'+safe(o.customer_name||"Cliente")+'</b></div>'+(o.customer_phone?'<div>Telefone: '+safe(formatAstroPhone(o.customer_phone))+'</div>':'')+'<div>'+customerOrders+' pedido(s) na loja</div>'+(o.delivery_address?'<div style="margin-top:10px"><b>ENDEREÇO PARA ENTREGA:</b></div><div class="receipt-address">'+safe(addressText)+'</div>':'<div style="margin-top:10px"><b>MODALIDADE:</b> Retirada / balcão</div>')+'<hr class="receipt-line"><div class="receipt-section-title">ITENS DO PEDIDO</div><div class="receipt-items">'+(items.length?items.map(i=>'<div><div class="receipt-row"><span class="receipt-item-name">'+Number(i.quantity||1)+'x '+safe(i.product_name||"Produto")+'</span><span class="receipt-item-price">'+money(i.total_price)+'</span></div>'+(Array.isArray(i.options)&&i.options.length?'<div class="receipt-item-options">'+i.options.map(x=>'<div>- '+safe(x.group_name?x.group_name+": ":"")+safe(x.name)+'</div>').join("")+'</div>':'')+(i.observation?'<div class="receipt-item-options"><b>Obs.:</b> '+safe(i.observation)+'</div>':'')+'</div>').join(""):'<div>Itens não disponíveis</div>')+'</div><hr class="receipt-line"><div class="receipt-row"><span>Subtotal</span><span>'+money(o.subtotal)+'</span></div><div class="receipt-row"><span>Taxa de entrega</span><span>'+money(o.delivery_fee)+'</span></div><div class="receipt-row receipt-total"><span>Total</span><strong>'+money(o.total)+'</strong></div><div class="receipt-payment-heading">FORMAS DE PAGAMENTO</div><div style="margin-top:5px">'+paymentLines+'</div>'+(onlinePaid?'<div style="margin-top:7px;padding:6px 8px;border:1px solid #111;border-radius:4px;text-align:center;font-weight:900;letter-spacing:1px">PAGO ONLINE</div>':'')+(Number(o.amount_received||0)>0?'<div class="receipt-row"><span>Valor recebido</span><span>'+money(o.amount_received)+'</span></div>'+(Number(o.change_amount||0)>0?'<div class="receipt-row"><b>Troco</b><b>'+money(o.change_amount)+'</b></div>':''):'')+(o.notes?'<hr class="receipt-line"><div><b>Observações:</b> '+safe(o.notes)+'</div>':'');
  $("order-preview-modal").classList.add("open");
 }
