@@ -992,7 +992,7 @@ function renderOrderDetails(o){
  const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mainAddress||o.delivery_address||"");
  const linked=assignments.find(x=>x.order_id===o.id&&["assigned","in_route","delivered"].includes(x.status)),driver=linked?drivers.find(x=>x.id===linked.driver_id):null;
  const customerCount=orders.filter(x=>(o.customer_phone&&x.customer_phone===o.customer_phone)||(!o.customer_phone&&x.customer_name&&x.customer_name.toLowerCase()===(o.customer_name||"").toLowerCase())).length;
- const next=o.status==="ready"?(isDelivery?"out_for_delivery":"waiting_pickup"):o.status==="waiting_pickup"?"completed":o.status==="out_for_delivery"?"delivered":o.status==="delivered"?"completed":o.status==="completed"?"preparing":["received","confirmed","preparing"].includes(o.status)?"ready":null;
+ const next=o.status==="ready"?(isDelivery?"out_for_delivery":"waiting_pickup"):o.status==="waiting_pickup"?"completed":o.status==="out_for_delivery"?"delivered":o.status==="delivered"?"completed":o.status==="completed"?"preparing":["received","confirmed","preparing"].includes(o.status)?(isPickup?"waiting_pickup":"ready"):null;
 
  const statusName=statuses[o.status]||o.status||"Criado",source=sourceName(o.source);
  const pay=String(o.payment_method||"Não informado").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase()),amountReceived=Number(o.amount_received||0),changeAmount=Number(o.change_amount||0),orderPayments=Array.isArray(o.payment_entries)?o.payment_entries:[{method:pay,amount:Number(o.total||0)}];const paymentSum=orderPayments.reduce((n,x)=>n+Number(x.amount||0),0),paymentRemaining=Math.max(0,Number(o.total||0)-paymentSum),paymentComplete=paymentRemaining<=0.009;
