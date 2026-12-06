@@ -310,6 +310,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 .cart-footer{border-top:1px solid #e5e7eb;padding:9px 16px 14px}.cart-total-line{display:flex;justify-content:space-between;padding:3px 0;color:#6b7280;font-size:11px}.cart-total-line strong{color:#374151}
 .pos-pay-button{width:100%;height:44px;margin-top:7px;padding:0 16px;background:#8b3dff;border:0;border-radius:6px;display:flex;align-items:center;justify-content:space-between;color:#fff;cursor:pointer}
 .pos-pay-button:disabled{opacity:.45;cursor:not-allowed}.pos-pay-button span{display:flex;align-items:center;gap:8px}.pos-pay-button b{font-size:13px}.pos-pay-button small{font-size:11px;opacity:.9}.pos-pay-button>strong{font-size:14px}
+/* Corrige a pilha de camadas do pagamento no PDV */
+#payment-modal{z-index:10070!important}
+#payment-amount-modal,#cash-change-modal{z-index:10080!important}
 /* Pagamento do pedido — painel PDV */
 .payment-modal{position:fixed;inset:0;background:#0008;z-index:30;display:none;justify-content:flex-end;align-items:stretch;padding:0}
 .payment-modal.open{display:flex}
