@@ -348,42 +348,6 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:100
 .payment-finish{flex:1;height:40px;background:#8b3dff;border:0;border-radius:6px;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
 .payment-finish:disabled{opacity:.4;cursor:not-allowed}
 
-/* Ajuste visual do modal Pagamento do pedido */
-.payment-modal{inset:0;background:rgba(17,24,39,.5);z-index:10050;display:none;align-items:center;justify-content:center;padding:16px}
-.payment-modal.open{display:flex}
-.payment-panel{width:100%;max-width:430px;height:auto;max-height:94vh;background:#fff;border:0;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.22);overflow:hidden;display:flex;flex-direction:column}
-.payment-header{height:auto;min-height:50px;padding:14px 18px;background:#fff;border-bottom:0}
-.payment-header strong{font-size:15px;font-weight:600;color:#374151}
-.payment-close{font-size:22px;color:#6b7280}
-.payment-body{flex:1;min-height:0;overflow-y:auto;padding:4px 18px 16px;gap:14px}
-.summary-cards-grid{grid-template-columns:1fr 1fr;gap:10px}
-.summary-card{min-height:64px;padding:8px 12px;border:1px solid #e5e7eb;border-radius:6px;background:#fff}
-.summary-card-label{font-size:11px;color:#9ca3af;font-weight:500}
-.summary-card-value{font-size:18px;font-weight:500;color:#4b5563;line-height:1.2;margin-top:4px}
-.summary-card.paid .summary-card-label{font-size:11.5px;font-weight:500;color:#2563eb}
-.summary-card.paid .summary-card-value{font-size:18px;font-weight:700;color:#2563eb}
-.summary-card.due .summary-card-label{font-size:11.5px;font-weight:500;color:#dc2626}
-.summary-card.due .summary-card-value{font-size:18px;font-weight:700;color:#dc2626}
-.summary-card.editable .summary-card-value{color:#cbd5e1}
-.summary-card-edit{right:10px;bottom:8px;color:#6b7280;font-size:14px}
-.payment-section-title{font-size:12.5px;font-weight:600;color:#374151;margin:0 0 9px}
-.payment-methods-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.payment-method{height:46px;min-height:46px;padding:6px 10px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;gap:8px}
-.payment-method:hover{background:#f1f5f9;border-color:#cbd5e1}
-.payment-method-icon{width:18px;height:18px;font-size:17px}
-.payment-method-copy b{font-size:12px;font-weight:500;color:#374151}
-.payment-method-copy small{font-size:10px;color:#9ca3af}
-.registered-payments-box{min-height:130px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:8px;background:#fff}
-.registered-payments-title{font-size:12.5px;font-weight:600;color:#374151}
-.registered-payments-empty{min-height:92px;gap:4px}
-.registered-payments-empty strong{font-size:15px;font-weight:500;color:#9ca3af}
-.registered-payments-empty span{font-size:11.5px;color:#9ca3af}
-.payment-footer{flex:none;padding:10px 18px;background:#fff;border-top:1px solid #e5e7eb;gap:10px}
-.payment-back{height:36px;padding:0 16px;background:#fff;border:1px solid #d8b4fe;border-radius:6px;color:#a855f7;font-size:11.5px;font-weight:700}
-.payment-finish{height:36px;background:#8b3dff;border:0;border-radius:6px;font-size:11.5px;font-weight:700}
-@media(max-width:480px){.payment-panel{width:100%;max-width:430px;max-height:94vh;height:auto;border-radius:10px}.payment-body{padding:4px 14px 14px}.payment-methods-grid{gap:6px}.payment-method{padding:6px 5px;gap:5px}.payment-method-copy b{font-size:11px}.payment-method-copy small{font-size:9px}.payment-footer{padding:10px 14px}}
-
-@media(max-width:480px){.payment-panel{width:100%}.payment-body{padding:14px 12px}.payment-methods-grid{gap:6px}.payment-method{padding:8px 5px;gap:5px}.payment-method-copy b{font-size:11px}.payment-method-copy small{font-size:9px}}
 .modal.pos-modal.minimized{inset:auto 18px 18px auto;width:340px;height:52px;border:1px solid #e5e7eb;border-radius:8px;box-shadow:0 8px 30px #0002;overflow:hidden}
 .modal.pos-modal.minimized .pos-order-layout{display:block}.modal.pos-modal.minimized .categories-sidebar,.modal.pos-modal.minimized .products-main,.modal.pos-modal.minimized .pos-cart-form{display:none}.modal.pos-modal.minimized .cart-drawer{height:52px;border:0}.modal.pos-modal.minimized .cart-header{border:0}
 @media(max-width:1100px){.pos-order-layout{grid-template-columns:190px minmax(0,1fr) 320px}.products-grid{grid-template-columns:repeat(3,minmax(0,1fr));padding:13px}}
