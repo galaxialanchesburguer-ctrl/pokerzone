@@ -131,7 +131,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Todo pedido feito pelo site também cadastra ou atualiza o cliente da loja.
-  const phoneDigits = phone.replace(/\\D/g, "");
+  const phoneDigits = phone.replace(/\D/g, "");
   if (phoneDigits.length >= 8) {
     const { data: customerRows, error: customerLookupError } = await db.from("astro_customers")
       .select("id,phone").eq("tenant_id", tenant.id);
@@ -140,7 +140,7 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Não foi possível salvar o cadastro do cliente. Tente novamente." }, 500);
     }
     const existingCustomer = (customerRows || []).find((row: any) =>
-      String(row.phone || "").replace(/\\D/g, "") === phoneDigits
+      String(row.phone || "").replace(/\D/g, "") === phoneDigits
     );
     const customerData: any = { name: customer, phone: phoneDigits };
     if (fulfillment === "delivery" && address) customerData.address = address;
