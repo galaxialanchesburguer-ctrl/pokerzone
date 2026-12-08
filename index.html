@@ -7935,7 +7935,12 @@ if (manageClubsButton) {
   else msg("● Consulta pública");
 }
 
-function hideStageSidebar() {}
+function hideStageSidebar(){
+  const sidebar=$("admin-sidebar");
+  // Recolhe a navegação no celular para liberar a área de conteúdo do torneio.
+  sidebar?.classList.remove("mobile-expanded","stages-sidebar-open","stages-sidebar-collapsed");
+  $("tournament-tree")?.classList.add("hidden");
+}
 function renderTournamentTreePanel(title, backLabel, backAction, content) {
   const tree = $("tournament-tree");
   tree.innerHTML = `
@@ -11079,8 +11084,9 @@ async function openTournament(selectedTournament) {
 
   $("home-tournaments").classList.add("hidden");
   $("tournament-app").classList.remove("hidden");
+  hideStageSidebar();
 
- showTab("tournament-info-view");
+  showTab("tournament-info-view");
 
   await refreshAll();
   updateDeleteActionButton();
@@ -14556,6 +14562,12 @@ if(adminSidebarBrand){
   adminSidebarBrand.style.cursor="pointer";
   const handleAdminSidebarBrandClick=()=>{
     const sidebar=$("admin-sidebar");
+    if(sidebar?.classList.contains("mobile-expanded")){
+      sidebar.classList.remove("mobile-expanded","stages-sidebar-open");
+      sidebar.classList.add("stages-sidebar-collapsed");
+      $("tournament-tree")?.classList.add("hidden");
+      return;
+    }
     if(sidebar?.classList.contains("stages-sidebar-collapsed")){
       sidebar.classList.remove("stages-sidebar-collapsed");
       sidebar.classList.add("mobile-expanded","stages-sidebar-open");
