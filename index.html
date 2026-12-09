@@ -4337,6 +4337,7 @@ footer{background:#100b0c!important;border-color:#3b171a!important;color:#9b888a
       <button type="button" class="admin-sidebar-link" data-admin-nav="appearance" title="Aparência"><span class="admin-sidebar-icon">◐</span><span class="admin-sidebar-text">Aparência</span></button>
       <button type="button" class="admin-sidebar-link" data-admin-nav="clubs" title="Meu clube"><span class="admin-sidebar-icon">♣</span><span class="admin-sidebar-text">Meu clube</span></button>
       <button type="button" class="admin-sidebar-link" data-admin-nav="astro" title="Astro"><span class="admin-sidebar-icon">✦</span><span class="admin-sidebar-text">Astro</span></button>
+      <button type="button" class="admin-sidebar-link" data-admin-nav="futebol" title="Futebol"><span class="admin-sidebar-icon">⚽</span><span class="admin-sidebar-text">Futebol</span></button>
     </nav>
   </div>
   <div id="admin-sidebar-tournament-group">
@@ -8271,7 +8272,11 @@ $("calendar-refresh")?.addEventListener("click",loadAdminCalendar);
 
 async function handleAdminSidebarNavigation(key) {
   if (!isStaff) return;
-  if (["home","clubs","clients","settings","calendar","astro","counter","appearance"].includes(key)) {
+  if (key === "futebol") {
+    window.location.href = "./futebol.html";
+    return;
+  }
+  if (["home","clubs","clients","settings","calendar","astro","counter","appearance","futebol"].includes(key)) {
     hideStageSidebar();
     $("tournament-tree")?.classList.add("hidden");
     $("admin-sidebar")?.classList.remove("mobile-expanded");
