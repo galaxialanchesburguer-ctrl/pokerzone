@@ -8054,16 +8054,29 @@ async function openSidebarTournamentStages(selected, tournamentList) {
   // Ao entrar no torneio, remove a tela anterior do clube para deixar somente o conteúdo atual.
   $("home-tournaments")?.classList.add("hidden");
   $("staff-tournaments-cards")?.classList.add("hidden");
-  await openTournament(selected);
-
-  // openTournament() recolhe a árvore lateral ao inicializar o torneio.
-  // Reabre a navegação de etapas depois que o torneio termina de carregar.
-  const sidebar=$("admin-sidebar");
-  sidebar?.classList.add("stages-sidebar-open");
-  if(window.matchMedia("(max-width: 760px)").matches) sidebar?.classList.add("mobile-expanded");
-  $("tournament-tree")?.classList.remove("hidden");
+  // Mantém a árvore de navegação vinculada à barra lateral durante toda a abertura.
+  const keepStagesSidebarVisible=()=>{
+    const sidebar=$("admin-sidebar");
+    const tree=$("tournament-tree");
+    sidebar?.classList.add("stages-sidebar-open");
+    sidebar?.classList.remove("stages-sidebar-collapsed");
+    if(window.matchMedia("(max-width: 760px)").matches) sidebar?.classList.add("mobile-expanded");
+    tree?.classList.remove("hidden");
+    if(tree) tree.style.display="flex";
+    if(sidebar) sidebar.style.width=window.matchMedia("(max-width: 760px)").matches?"min(280px,78vw)":"248px";
+  };
+  try {
+    await openTournament(selected);
+  } catch(openError) {
+    console.error("Erro ao inicializar torneio; mantendo navegação de etapas:",openError);
+    const list=$("tournament-tree-list");
+    if(list) list.innerHTML='<div class="empty">Torneio aberto. Não foi possível carregar todos os dados; tente selecionar uma etapa novamente.</div>';
+  } finally {
+    keepStagesSidebarVisible();
+  }
 
   showTab("stages-view");
+  keepStagesSidebarVisible();
   const {data:activeSeason,error:seasonError}=await db.from("seasons").select("id,name").eq("tournament_id",selected.id).eq("status","active").maybeSingle();
   if(seasonError){$("tournament-tree-list").innerHTML='<div class="empty">Erro ao carregar etapas.</div>';return;}
   season=activeSeason;
@@ -8097,6 +8110,10 @@ async function openSidebarTournamentStages(selected, tournamentList) {
   create.type="button";create.className="tournament-tree-create";create.textContent="+ Criar etapa";
   create.addEventListener("click",()=>$("new-stage").click());
   list.appendChild(create);
+  // Reaplica visibilidade após renderizar o conteúdo da árvore.
+  const sidebar=$("admin-sidebar");
+  sidebar?.classList.add("stages-sidebar-open");
+  $("tournament-tree")?.classList.remove("hidden");
 }
 function loadSidebarTournamentListFromData(data) {
   renderSidebarTournamentList(data||[]);
