@@ -8055,6 +8055,14 @@ async function openSidebarTournamentStages(selected, tournamentList) {
   $("home-tournaments")?.classList.add("hidden");
   $("staff-tournaments-cards")?.classList.add("hidden");
   await openTournament(selected);
+
+  // openTournament() recolhe a árvore lateral ao inicializar o torneio.
+  // Reabre a navegação de etapas depois que o torneio termina de carregar.
+  const sidebar=$("admin-sidebar");
+  sidebar?.classList.add("stages-sidebar-open");
+  if(window.matchMedia("(max-width: 760px)").matches) sidebar?.classList.add("mobile-expanded");
+  $("tournament-tree")?.classList.remove("hidden");
+
   showTab("stages-view");
   const {data:activeSeason,error:seasonError}=await db.from("seasons").select("id,name").eq("tournament_id",selected.id).eq("status","active").maybeSingle();
   if(seasonError){$("tournament-tree-list").innerHTML='<div class="empty">Erro ao carregar etapas.</div>';return;}
